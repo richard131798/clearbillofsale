@@ -1,0 +1,434 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { STATES, MANDATORY_NOTARY_CODES } from '../data/states';
+import { SALE_TYPES } from '../data/saleTypes';
+import { STATIC_GUIDES } from '../data/guides';
+
+const popularStates = ['CA', 'TX', 'FL', 'NY', 'OH', 'PA', 'IL', 'GA', 'NC', 'VA', 'WA', 'AZ', 'LA', 'MD', 'NJ', 'CO']
+  .map((code) => STATES.find((s) => s.code === code)!)
+  .filter(Boolean);
+
+const faqs = [
+  {
+    q: 'Do I really avoid recurring $39/month legal subscriptions?',
+    a: 'Yes. LawDepot ($39/mo), eForms ($45/mo), and Rocket Lawyer ($39.99/mo) lock final PDF downloads behind auto-renewing trials. ClearBillOfSale lets you download a free watermarked draft with zero account, or unlock the 3-in-1 Closing-Day PDF Pack once for $14.90—never recurring.',
+  },
+  {
+    q: 'What is included in the $14.90 3-in-1 Closing-Day Pack?',
+    a: 'You get clean, watermark-free 300-DPI Buyer + Seller Dual-Copy Bill of Sale pages (with tamper-proof written-out dollar amounts, Co-Seller support, Federal Odometer Disclosure, and Notary block), a bonus State Post-Sale Liability & Plate Action Sheet, and an optional Cash Hold Deposit Receipt page—in English or Spanish across all 50 states.',
+  },
+  {
+    q: 'Does my personal information or VIN get saved on your servers?',
+    a: 'No. Every PDF renders 100% locally inside your web browser. Buyer names, addresses, driver license numbers, and VINs never touch our servers.',
+  },
+  {
+    q: 'Which states require a Bill of Sale to be notarized in 2026?',
+    a: 'Six states enforce mandatory or below-book notarization on private vehicle Bills of Sale or transfer affidavits: Louisiana, Maryland, Montana, Nebraska, Ohio, and West Virginia. Our builder automatically turns on the Notary Acknowledgment Block when you select any of those states.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: SITE.productName,
+    description: SITE.description,
+    image: `${SITE.url}/og-cover.png`,
+    sku: 'CB-PRO-DUAL-PDF-2026',
+    brand: { '@type': 'Brand', name: SITE.name },
+    offers: {
+      '@type': 'Offer',
+      url: `${SITE.url}/builder/`,
+      priceCurrency: 'USD',
+      price: '14.90',
+      availability: 'https://schema.org/InStock',
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'US',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        merchantReturnDays: 30,
+        returnMethod: 'https://schema.org/ReturnByMail',
+        returnFees: 'https://schema.org/FreeReturn',
+      },
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingRate: { '@type': 'MonetaryAmount', value: '0.00', currency: 'USD' },
+        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+          transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+        },
+      },
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: SITE.name,
+    url: `${SITE.url}/builder/`,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web Browser',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="50-State Vehicle & Property Bill of Sale PDF | ClearBillOfSale"
+  description={SITE.description}
+  hreflangs={[
+    { lang: 'en', href: `${SITE.url}/` },
+    { lang: 'es', href: `${SITE.url}/es/` },
+    { lang: 'x-default', href: `${SITE.url}/` },
+  ]}
+  jsonLd={jsonLd}
+>
+  <!-- Editorial Legal Hero -->
+  <section class="relative overflow-hidden bg-[#0F2537] text-white border-b-4 border-[#B45309]">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-16 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/15 px-3.5 py-1 text-xs font-bold text-amber-200 tracking-wide">
+          <span>2026 50-STATE DMV + FEDERAL ODOMETER READY</span>
+        </div>
+
+        <h1 class="font-serif-legal text-3xl sm:text-5xl font-bold leading-[1.12] tracking-tight text-white">
+          50-State Vehicle &amp; Property Bill of Sale PDF — Without the $39/mo Trap
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+          Prepare a typed, DMV-ready <strong class="text-white">Car, Boat, Trailer, RV, or Personal Property Bill of Sale</strong> straight in your browser. Checks your 17-digit ISO-3779 VIN offline, prints tamper-proof check-style dollar words, flags 2011+ Federal Odometer &amp; 6-state Notary rules, and bundles Buyer + Seller copies with a state liability checklist.
+        </p>
+
+        <form id="hero-launcher" action="/builder/" method="get" class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-3 sm:p-4 grid sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-4">
+            <label for="hl-state" class="block text-[10px] font-bold uppercase tracking-wider text-amber-200 mb-1">State</label>
+            <select id="hl-state" name="state" class="w-full rounded-lg bg-white text-[#0F2537] px-3 py-2.5 text-sm font-semibold">
+              {STATES.map((s) => (
+                <option value={s.code} selected={s.code === 'CA'}>
+                  {s.name} ({s.code})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div class="sm:col-span-4">
+            <label for="hl-type" class="block text-[10px] font-bold uppercase tracking-wider text-amber-200 mb-1">Asset / Sale Type</label>
+            <select id="hl-type" name="type" class="w-full rounded-lg bg-white text-[#0F2537] px-3 py-2.5 text-sm font-semibold">
+              {SALE_TYPES.map((t) => (
+                <option value={t.id}>{t.shortName}</option>
+              ))}
+            </select>
+          </div>
+          <div class="sm:col-span-4 flex items-end">
+            <button type="submit" class="w-full rounded-lg bg-[#B45309] hover:bg-[#D97706] px-4 py-2.5 text-sm font-bold text-white shadow transition cursor-pointer">
+              Open Builder →
+            </button>
+          </div>
+        </form>
+
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-300 pt-1">
+          <span>✓ Free Watermarked Draft (No Login)</span>
+          <span>✓ 3-in-1 Clean Pack: <strong class="text-amber-300">{SITE.priceDisplay} Once</strong></span>
+          <span>✓ 100% Browser-Local Privacy</span>
+          <a href="/car-bill-of-sale-pdf/" class="font-bold text-amber-300 underline underline-offset-2 hover:text-amber-200">
+            Free Car Bill of Sale PDF Template →
+          </a>
+        </div>
+      </div>
+
+      <!-- Visual Document Preview Hook -->
+      <div class="lg:col-span-5">
+        <div class="rounded-2xl bg-[#FAF8F4] text-[#0F2537] p-4 sm:p-5 shadow-2xl border border-[#E5DFD3] space-y-3">
+          <div class="bg-[#0F2537] text-white rounded-lg px-3.5 py-2.5 border-b-4 border-[#B45309] flex items-center justify-between">
+            <div>
+              <p class="font-serif-legal text-sm font-bold">CALIFORNIA BILL OF SALE</p>
+              <p class="text-[10px] text-slate-300">DMV Form REG 135 • 49 CFR § 580 Compliant</p>
+            </div>
+            <span class="rounded bg-[#B45309] px-2 py-0.5 text-[9px] font-bold">3-IN-1 PACK</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="rounded-lg bg-white border border-[#E5DFD3] p-2.5">
+              <p class="text-[9px] font-bold uppercase text-[#B45309]">Seller</p>
+              <p class="font-bold">David K. Kowalski</p>
+              <p class="text-[10px] text-[#4B5E6F]">Costa Mesa, CA 92626</p>
+            </div>
+            <div class="rounded-lg bg-white border border-[#E5DFD3] p-2.5">
+              <p class="text-[9px] font-bold uppercase text-[#0F2537]">Buyer</p>
+              <p class="font-bold">Maria E. Alvarez</p>
+              <p class="text-[10px] text-[#4B5E6F]">Irvine, CA 92604</p>
+            </div>
+          </div>
+          <div class="rounded-lg bg-white border border-[#E5DFD3] p-3 text-xs space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold">2019 Toyota RAV4 XLE AWD</span>
+              <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">✓ VIN Verified</span>
+            </div>
+            <p class="font-mono text-[11px] text-[#4B5E6F]">VIN: 2T3P1RFV1KW014829 • 64,250 Miles</p>
+          </div>
+          <div class="rounded-lg bg-amber-50 border border-amber-300 px-3 py-2 flex items-center justify-between">
+            <div>
+              <p class="text-[9px] font-bold uppercase text-amber-900">Purchase Price (Written + Numeric)</p>
+              <p class="font-serif-legal text-lg font-bold text-[#0F2537]">$21,500.00</p>
+            </div>
+            <a href="/builder/?state=CA&type=car" class="rounded-lg bg-[#0F2537] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#193A56]">
+              Customize →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Real Closing-Day DMV Guardrails -->
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 py-12">
+    <div class="max-w-2xl mb-7">
+      <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Built From Real DMV Counter Rejections</p>
+      <h2 class="font-serif-legal text-2xl sm:text-3xl font-bold text-[#0F2537] mt-1">
+        Four Mistakes That Get Private Vehicle Transfers Rejected
+      </h2>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="legal-card rounded-xl p-5 space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">VIN Check-Digit Math</p>
+        <h3 class="font-serif-legal text-lg font-bold">Catch 0/O &amp; 1/I Typos</h3>
+        <p class="text-xs text-[#4B5E6F] leading-relaxed">
+          One mistyped character on a handwritten sheet stalls title issuance. Our offline ISO-3779 Position-9 checksum validates all 17 VIN digits before you print.
+        </p>
+      </div>
+      <div class="legal-card rounded-xl p-5 space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">6-State Notary Guardrail</p>
+        <h3 class="font-serif-legal text-lg font-bold">Don’t Pre-Sign at Home</h3>
+        <p class="text-xs text-[#4B5E6F] leading-relaxed">
+          Selecting <strong>{MANDATORY_NOTARY_CODES.join(', ')}</strong> automatically switches on our Notary Acknowledgment Block and warns both parties to sign before a Notary Public.
+        </p>
+      </div>
+      <div class="legal-card rounded-xl p-5 space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">Joint Title &amp; Written Price</p>
+        <h3 class="font-serif-legal text-lg font-bold">Co-Seller &amp; Check Words</h3>
+        <p class="text-xs text-[#4B5E6F] leading-relaxed">
+          Supports joint <code>"AND"</code> title co-sellers and spells out the purchase price in legal check words so nobody can alter a digit before visiting the tax office.
+        </p>
+      </div>
+      <div class="legal-card rounded-xl p-5 space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">3-in-1 Closing Pack</p>
+        <h3 class="font-serif-legal text-lg font-bold">Dual Copy + DMV Sheet</h3>
+        <p class="text-xs text-[#4B5E6F] leading-relaxed">
+          Prints matched <code>BUYER COPY</code> + <code>SELLER COPY</code>, optional Hold Deposit Receipt, and a bonus state-specific Release of Liability &amp; plate checklist page.
+        </p>
+      </div>
+    </div>
+
+    <!-- Real 300-DPI 3-in-1 PDF Pack Visual Showcase -->
+    <div class="mt-10 rounded-2xl border border-[#E5DFD3] bg-white p-4 sm:p-6 shadow-xs space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Real 300-DPI Print Output Preview</p>
+          <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537] mt-0.5">
+            See Every Page Inside the 3-in-1 Closing-Day Pack
+          </h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="/builder/?blank=1" class="rounded-lg border border-[#0F2537] bg-white hover:bg-[#FAF8F4] px-3.5 py-2 text-xs font-bold text-[#0F2537]">
+            Print Blank Pen-Fillable PDF
+          </a>
+          <a href="/builder/" class="rounded-lg bg-[#B45309] hover:bg-[#92400E] px-3.5 py-2 text-xs font-bold text-white">
+            Customize With Your VIN →
+          </a>
+        </div>
+      </div>
+      <figure class="overflow-hidden rounded-xl border border-[#D6CFC2] bg-[#0F2537]">
+        <img
+          src="/pdf-pack-preview.webp"
+          alt="Actual 300-DPI US Letter 3-in-1 Bill of Sale PDF Pack showing Buyer Copy with ISO-3779 VIN verification, check-style written dollar words, 49 CFR Odometer disclosure, Notary Seal block, matching Seller Copy, and State DMV Liability Checklist"
+          width="1200"
+          height="800"
+          loading="lazy"
+          decoding="async"
+          class="w-full h-auto block"
+        />
+      </figure>
+      <p class="text-xs text-[#4B5E6F] flex flex-wrap items-center justify-between gap-2">
+        <span>Need to fix a spelling or odometer typo at the bank? Your one-time unlock code includes <strong>unlimited edits &amp; re-downloads</strong> at $0 extra.</span>
+        <span class="font-semibold text-[#0F2537]">Louisiana auto-enables Parish + 2 Witnesses · Alaska auto-enables Borough</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- 12 Transaction Presets Grid -->
+  <section class="bg-white border-y border-[#E5DFD3] py-12">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-7">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">12 Asset-Specific Templates</p>
+          <h2 class="font-serif-legal text-2xl sm:text-3xl font-bold text-[#0F2537] mt-1">
+            Vehicles, Boats, Trailers, Equipment &amp; Gift Transfers
+          </h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
+          <a href="/car-bill-of-sale-pdf/" class="rounded-lg bg-[#0F2537] px-3 py-1.5 text-white hover:bg-[#193A56] transition">
+            Car Bill of Sale PDF Hub →
+          </a>
+          <a href="/types/" class="text-[#B45309] hover:underline">View all 12 sale types →</a>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {SALE_TYPES.map((t) => (
+          <a href={`/types/${t.slug}/`} class="legal-card rounded-xl p-4 flex flex-col justify-between gap-2 group">
+            <div>
+              <p class="text-xs font-bold text-[#0F2537] group-hover:text-[#B45309]">{t.name}</p>
+              <p class="text-[11px] text-[#4B5E6F] mt-1 line-clamp-2">{t.legalHighlights[0]}</p>
+            </div>
+            <span class="text-[11px] font-bold text-[#B45309]">Open {t.shortName} template →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 50-State Quick Directory -->
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 py-12">
+    <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">50 States + Washington D.C.</p>
+        <h2 class="font-serif-legal text-2xl sm:text-3xl font-bold text-[#0F2537] mt-1">
+          State-Specific DMV Forms, Notary &amp; Plate Rules
+        </h2>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="/2026-state-bill-of-sale-notary-index/" class="rounded-lg bg-[#B45309] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#92400E] transition">
+          2026 50-State Notary Index →
+        </a>
+        <a href="/dmv/" class="rounded-lg border border-[#B45309] px-3.5 py-2 text-xs font-bold text-[#B45309] hover:bg-amber-50 transition">
+          30 State × Car/Boat/Trailer Guides →
+        </a>
+        <a href="/states/" class="rounded-lg border border-[#0F2537] px-3.5 py-2 text-xs font-bold text-[#0F2537] hover:bg-[#0F2537] hover:text-white transition">
+          Browse All 51 Jurisdictions →
+        </a>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      {popularStates.map((s) => (
+        <a href={`/states/${s.slug}/`} class="legal-card rounded-xl p-3.5 block group">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-bold text-sm text-[#0F2537] group-hover:text-[#B45309]">{s.name}</span>
+            <span class={`rounded px-1.5 py-0.5 text-[10px] font-bold ${s.notaryRequired ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}`}>
+              {s.notaryRequired ? 'Notary' : s.code}
+            </span>
+          </div>
+          <p class="text-[11px] text-[#4B5E6F] mt-1 truncate">{s.dmvFormNumber}</p>
+          <p class="text-[10px] text-[#4B5E6F] mt-0.5">{s.transferDays}d transfer • {s.plateRule === 'vehicle' ? 'Plates stay' : 'Remove plates'}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Pricing & Competitor Comparison -->
+  <section class="bg-white border-y border-[#E5DFD3] py-12">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Honest One-Time Pricing</p>
+        <h2 class="font-serif-legal text-2xl sm:text-3xl font-bold text-[#0F2537] mt-1">
+          Why Pay $39–$45/Month to Print One Car Bill of Sale?
+        </h2>
+      </div>
+      <div class="overflow-x-auto rounded-2xl border border-[#E5DFD3]">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead class="bg-[#0F2537] text-white">
+            <tr>
+              <th class="p-3.5 font-semibold">Feature</th>
+              <th class="p-3.5 font-bold text-amber-300">ClearBillOfSale</th>
+              <th class="p-3.5 font-semibold text-slate-300">LawDepot / eForms / Rocket Lawyer</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E5DFD3] bg-white">
+            <tr>
+              <td class="p-3.5 font-semibold text-[#0F2537]">12-Month Real Cost</td>
+              <td class="p-3.5 font-bold text-emerald-800">{SITE.priceDisplay} once (save $453/yr)</td>
+              <td class="p-3.5 text-[#4B5E6F]">$468–$540/yr if you forget to cancel 7-day trial</td>
+            </tr>
+            <tr>
+              <td class="p-3.5 font-semibold text-[#0F2537]">Account / Credit Card to Draft</td>
+              <td class="p-3.5 font-bold text-emerald-800">Zero login — instant browser builder</td>
+              <td class="p-3.5 text-[#4B5E6F]">Mandatory signup &amp; card before seeing PDF</td>
+            </tr>
+            <tr>
+              <td class="p-3.5 font-semibold text-[#0F2537]">VIN Check-Digit &amp; Odometer Guardrails</td>
+              <td class="p-3.5 font-bold text-emerald-800">Built-in offline ISO-3779 + 2011+ alert</td>
+              <td class="p-3.5 text-[#4B5E6F]">Manual plain text input only</td>
+            </tr>
+            <tr>
+              <td class="p-3.5 font-semibold text-[#0F2537]">3-in-1 Closing Pack</td>
+              <td class="p-3.5 font-bold text-emerald-800">Dual Copy + State DMV Sheet + Hold Deposit Receipt + EN/ES</td>
+              <td class="p-3.5 text-[#4B5E6F]">Single copy, English only</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-[#B45309]">
+        <a href="/compare/lawdepot-alternative/" class="hover:underline">Full LawDepot comparison →</a>
+        <a href="/compare/eforms-alternative/" class="hover:underline">Full eForms comparison →</a>
+        <a href="/compare/rocket-lawyer-alternative/" class="hover:underline">Full Rocket Lawyer comparison →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Free Tools + Printable Checklist + Guides -->
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid lg:grid-cols-12 gap-8">
+    <div class="lg:col-span-5 space-y-3.5">
+      <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Free Private-Sale Utilities</p>
+      <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">Check VIN, Estimate Tax &amp; Print Checklist</h2>
+      <a href="/checklist/" class="legal-card rounded-xl p-4 block group border-amber-300 bg-amber-50/40">
+        <p class="font-bold text-sm text-[#0F2537] group-hover:text-[#B45309]">Printable 1-Page Closing-Day Fraud &amp; DMV Checklist →</p>
+        <p class="text-xs text-[#4B5E6F] mt-1">Bring to the bank lobby: cashier’s check verification, title AND/OR signatures, plate removal &amp; Release of Liability.</p>
+      </a>
+      <a href="/calculators/vin-check-digit-decoder/" class="legal-card rounded-xl p-4 block group">
+        <p class="font-bold text-sm text-[#0F2537] group-hover:text-[#B45309]">17-Digit VIN Check-Digit Validator &amp; Decoder →</p>
+        <p class="text-xs text-[#4B5E6F] mt-1">Verify Position-9 ISO-3779 checksum, decode model year &amp; make, and auto-fill the Builder with one click.</p>
+      </a>
+      <a href="/calculators/vehicle-sales-tax-calculator/" class="legal-card rounded-xl p-4 block group">
+        <p class="font-bold text-sm text-[#0F2537] group-hover:text-[#B45309]">50-State Private Car Sales Tax Calculator →</p>
+        <p class="text-xs text-[#4B5E6F] mt-1">Check 0% private-sale states (AZ, NV, OR, MT), South Carolina’s $500 cap, and exact title transfer deadlines.</p>
+      </a>
+    </div>
+    <div class="lg:col-span-7 space-y-4">
+      <div class="flex items-end justify-between">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">DMV Compliance Playbooks</p>
+          <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">Private-Party Closing Guides</h2>
+        </div>
+        <a href="/guides/" class="text-xs font-bold text-[#B45309] hover:underline">All Guides →</a>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        {STATIC_GUIDES.slice(0, 4).map((g) => (
+          <a href={`/guides/${g.slug}/`} class="legal-card rounded-xl p-4 block group">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">{g.category}</span>
+            <p class="font-bold text-xs sm:text-sm text-[#0F2537] group-hover:text-[#B45309] mt-1">{g.title}</p>
+            <p class="text-[11px] text-[#4B5E6F] mt-1 line-clamp-2">{g.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="mx-auto max-w-4xl px-4 sm:px-6 pb-14">
+    <h2 class="font-serif-legal text-2xl sm:text-3xl font-bold text-[#0F2537] mb-5 text-center">Frequently Asked Questions</h2>
+    <div class="space-y-3">
+      {faqs.map((f) => (
+        <details class="rounded-xl border border-[#E5DFD3] bg-white p-4">
+          <summary class="cursor-pointer font-bold text-sm text-[#0F2537]">{f.q}</summary>
+          <p class="mt-2.5 text-xs sm:text-sm text-[#4B5E6F] leading-relaxed">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

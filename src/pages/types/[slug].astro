@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { SALE_TYPES, type SaleTypePreset } from '../../data/saleTypes';
+import { STATES } from '../../data/states';
+
+export function getStaticPaths() {
+  return SALE_TYPES.map((preset) => ({
+    params: { slug: preset.slug },
+    props: { preset },
+  }));
+}
+
+interface Props {
+  preset: SaleTypePreset;
+}
+
+const { preset } = Astro.props;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Sale Types', item: `${SITE.url}/types/` },
+      { '@type': 'ListItem', position: 3, name: preset.name, item: `${SITE.url}/types/${preset.slug}/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: preset.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={preset.seoTitle} description={preset.seoDesc} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <nav class="text-xs text-[#4B5E6F] flex items-center gap-1.5">
+      <a href="/" class="hover:text-[#0F2537]">Home</a>
+      <span>/</span>
+      <a href="/types/" class="hover:text-[#0F2537]">Sale Types</a>
+      <span>/</span>
+      <span class="font-semibold text-[#0F2537]">{preset.shortName}</span>
+    </nav>
+
+    <div class="rounded-2xl bg-[#0F2537] text-white p-6 sm:p-8 border-b-4 border-[#B45309] space-y-4">
+      <span class="inline-block rounded-md bg-[#B45309] px-2.5 py-0.5 text-xs font-bold uppercase">{preset.category} · 50-State PDF</span>
+      <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold">{preset.headline}</h1>
+      <p class="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">{preset.seoDesc}</p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href={`/builder/?type=${preset.id}`} class="rounded-xl bg-[#B45309] hover:bg-[#D97706] px-5 py-3 text-sm font-bold text-white shadow">
+          Create {preset.shortName} Bill of Sale PDF →
+        </a>
+        <a href="/states/" class="rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-3 text-sm font-semibold text-white">
+          Check State Notary Rules
+        </a>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-5">
+      <div class="legal-card rounded-xl p-5 space-y-3">
+        <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">What’s Included in This Preset</h2>
+        <ul class="space-y-2 text-sm text-[#4B5E6F]">
+          {preset.legalHighlights.map((h) => (
+            <li class="flex items-start gap-2">
+              <span class="text-[#B45309] font-bold">✓</span>
+              <span>{h}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="legal-card rounded-xl p-5 space-y-2.5">
+        <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">Sample Record Layout</h2>
+        <dl class="grid grid-cols-2 gap-2 text-xs">
+          <div class="rounded bg-[#FAF8F4] p-2">
+            <dt class="text-[#4B5E6F]">Asset</dt>
+            <dd class="font-bold text-[#0F2537]">{preset.sample.year} {preset.sample.make} {preset.sample.model}</dd>
+          </div>
+          <div class="rounded bg-[#FAF8F4] p-2">
+            <dt class="text-[#4B5E6F]">{preset.idLabel}</dt>
+            <dd class="font-mono font-bold text-[#0F2537]">{preset.sample.identifier}</dd>
+          </div>
+          <div class="rounded bg-[#FAF8F4] p-2">
+            <dt class="text-[#4B5E6F]">Sample Price</dt>
+            <dd class="font-bold text-[#0F2537]">{Number(preset.sample.price) === 0 ? '$0.00 (Gift)' : `$${Number(preset.sample.price).toLocaleString()}`}</dd>
+          </div>
+          <div class="rounded bg-[#FAF8F4] p-2">
+            <dt class="text-[#4B5E6F]">Payment Method</dt>
+            <dd class="font-semibold text-[#0F2537]">{preset.sample.paymentMethod}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Required Fields & Closing Checklist Table -->
+    <section class="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-4">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">Required {preset.shortName} Bill of Sale Fields &amp; Clauses (2026)</h2>
+      <div class="overflow-x-auto rounded-xl border border-[#E5DFD3]">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead class="bg-[#0F2537] text-white">
+            <tr>
+              <th class="p-3 font-semibold">Document Section</th>
+              <th class="p-3 font-semibold">What ClearBillOfSale Prints</th>
+              <th class="p-3 font-semibold">Why It Matters</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E5DFD3] bg-white">
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Seller &amp; Buyer Legal Identity</td><td class="p-3 text-[#334155]">Full legal names, residential addresses, phone/email, optional DL #</td><td class="p-3 text-[#4B5E6F]">Prevents title jumping &amp; satisfies state DMV tax audits</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Unique Asset Identifier</td><td class="p-3 font-mono text-[#0F2537]">{preset.idLabel}</td><td class="p-3 text-[#4B5E6F]">{preset.showVinValidator ? 'Checked offline via ISO-3779 Position-9 checksum' : 'Uniquely ties registration &amp; insurance records to this exact unit'}</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Purchase Price &amp; Payment Terms</td><td class="p-3 text-[#334155]">Exact USD price (or $0 Family Gift) + cleared payment method</td><td class="p-3 text-[#4B5E6F]">Establishes DMV sales/excise tax basis &amp; proof of full payment</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Warranty &amp; Lien-Free Clause</td><td class="p-3 text-[#334155]">UCC § 2-316 "AS-IS, WHERE-IS" + Seller No-Lien certification</td><td class="p-3 text-[#4B5E6F]">Protects seller from post-sale repair claims &amp; buyer from hidden loans</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Usage / Odometer Disclosure</td><td class="p-3 text-[#334155]">{preset.hasOdometer ? `${preset.odometerLabel} + 49 CFR § 580 block` : 'Cleanly omitted for non-odometer assets'}</td><td class="p-3 text-[#4B5E6F]">Complies with NHTSA 20-year rule (2011+ motor vehicles) without irrelevant clutter</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Dual-Copy Execution &amp; Notary</td><td class="p-3 text-[#334155]">BUYER COPY + SELLER COPY with date/time &amp; optional Notary Seal block</td><td class="p-3 text-[#4B5E6F]">Ready for 6 mandatory-notary states (LA, MD, MT, NE, OH, WV) &amp; instant closing</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="space-y-2 pt-1">
+        <h3 class="font-serif-legal text-lg font-bold text-[#0F2537]">Private-Party {preset.shortName} Closing Tips</h3>
+        <ul class="list-disc pl-5 text-xs sm:text-sm text-[#4B5E6F] space-y-1.5 leading-relaxed">
+          <li><strong>Document every included accessory:</strong> Use the Condition &amp; Included Items box in our <a href={`/builder/?type=${preset.id}`} class="text-[#B45309] font-semibold underline">{preset.shortName} Builder</a> to list keys, spare tires, chargers, trailers, or disclosed cosmetic blemishes.</li>
+          <li><strong>Verify lien-free ownership first:</strong> Never wire funds or pay cash without verifying the physical title (or running a UCC-1 / NMVTIS check on non-titled equipment and trailers).</li>
+          <li><strong>Zero $39/mo subscription trap:</strong> Download a free watermarked draft to review with the other party, or unlock the clean 300-DPI Dual-Copy PDF Pack once for <strong>{SITE.priceDisplay}</strong>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">Frequently Asked Questions</h2>
+      {preset.faqs.map((f) => (
+        <details class="rounded-xl border border-[#E5DFD3] bg-white p-4">
+          <summary class="cursor-pointer font-bold text-sm text-[#0F2537]">{f.q}</summary>
+          <p class="mt-2 text-sm text-[#4B5E6F] leading-relaxed">{f.a}</p>
+        </details>
+      ))}
+    </section>
+
+    <section class="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-3">
+      <h2 class="font-serif-legal text-lg font-bold text-[#0F2537]">Launch {preset.shortName} Bill of Sale for Popular States</h2>
+      <div class="flex flex-wrap gap-2">
+        {['CA', 'TX', 'FL', 'NY', 'OH', 'LA', 'PA', 'GA', 'NC', 'WA'].map((code) => {
+          const st = STATES.find((s) => s.code === code)!;
+          return (
+            <a href={`/builder/?state=${st.code}&type=${preset.id}`} class="rounded-lg border border-[#D6CFC2] bg-[#FAF8F4] hover:border-[#B45309] px-3 py-1.5 text-xs font-semibold text-[#0F2537]">
+              {st.name} {preset.shortName} →
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

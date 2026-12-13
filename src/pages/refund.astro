@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 1, 2026';
+---
+
+<BaseLayout
+  title={`Refund & Cancellation Policy | ${SITE.name}`}
+  description={`Clear 14-day refund and cancellation policy for one-time ${SITE.priceDisplay} ${SITE.productName} purchases on ${SITE.name}.`}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-6 text-sm leading-relaxed text-[#334155]">
+    <header class="border-b border-[#E5DFD3] pb-6 space-y-2">
+      <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Customer Protection</p>
+      <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold text-[#0F2537]">14-Day Refund &amp; Cancellation Policy</h1>
+      <p class="text-xs text-[#4B5E6F]">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-2.5">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">1. 14-Day Satisfaction Guarantee</h2>
+      <p>
+        We let you test our builder for free—including unlimited watermarked draft downloads and a watermark-free Clean Sample Demo PDF—before you spend anything. If you purchase <strong>{SITE.productName} ({SITE.priceDisplay} one-time)</strong> and your private sale falls through, you encounter any printing issue, or the document does not meet your needs, you may request a full refund within <strong>14 calendar days</strong> of your purchase date.
+      </p>
+    </section>
+
+    <section class="space-y-2.5">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">2. How to Request a Refund</h2>
+      <ol class="list-decimal pl-5 space-y-1.5">
+        <li>Email <a href={`mailto:${SITE.email}`} class="font-bold text-[#B45309] underline">{SITE.email}</a> with the subject line <em>"Refund Request"</em>.</li>
+        <li>Include your <strong>Order ID</strong> or the <strong>email address</strong> used at checkout (and optionally a brief note on what didn't work so we can improve).</li>
+        <li>We review and approve eligible requests within 1–2 business days and issue the refund back to your original payment method within <strong>3–5 business days</strong> (bank posting times vary by card issuer).</li>
+      </ol>
+    </section>
+
+    <section class="space-y-2.5">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">3. Cancellation &amp; No Recurring Billing</h2>
+      <p>
+        {SITE.name} charges a single one-time fee of {SITE.priceDisplay}—there are no subscriptions, trials that convert to paid plans, or automatic renewals. You never need to cancel a recurring charge and will never be billed again automatically. Upon refund completion, the corresponding unlock code is revoked; for full contract terms, see our{' '}
+        <a href="/terms/" class="font-bold text-[#B45309] underline">Terms of Service</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

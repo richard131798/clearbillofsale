@@ -1,0 +1,483 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { STATES, MANDATORY_NOTARY_CODES } from '../data/states';
+import { TOP_10_STATES } from '../data/stateAssetCombos';
+
+const TITLE_NOTARY_CODES = new Set(['KY', 'NC', 'OK', 'PA', 'WY']);
+const ZERO_TAX_CODES = new Set(['AK', 'AZ', 'HI', 'MT', 'NH', 'NV', 'OR']);
+const PLATE_WITH_CAR_CODES = STATES.filter((s) => s.plateRule === 'vehicle').map((s) => s.code);
+const STRICT_WINDOW_STATES = STATES.filter((s) => s.transferDays <= 15);
+const mandatoryNotaryStates = STATES.filter((s) => s.notaryRequired);
+const titleNotaryStates = STATES.filter((s) => !s.notaryRequired && TITLE_NOTARY_CODES.has(s.code));
+
+const top10SlugByCode: Record<string, string> = Object.fromEntries(
+  TOP_10_STATES.map((t) => [t.code, t.slugShort])
+);
+
+const indexRows = STATES.map((s) => {
+  const badge = notaryBadge(s.code, s.notaryRequired);
+  return {
+    state: s,
+    badge,
+    isZeroTax: ZERO_TAX_CODES.has(s.code),
+    isStrict: s.transferDays <= 15,
+    top10Slug: top10SlugByCode[s.code] || '',
+    searchText: `${s.name} ${s.code} ${s.dmvFormNumber} ${s.dmvAgency} ${badge.label} ${s.salesTaxRange} ${s.titleNotes}`.toLowerCase(),
+  };
+});
+
+function notaryBadge(code: string, required: boolean): { label: string; category: string; cls: string } {
+  if (required) {
+    return {
+      label: code === 'MD' || code === 'WV' ? 'Mandatory (Below Book)' : 'Mandatory',
+      category: 'mandatory',
+      cls: 'bg-amber-100 text-amber-950 border border-amber-300',
+    };
+  }
+  if (TITLE_NOTARY_CODES.has(code)) {
+    return {
+      label: code === 'PA' ? 'Title at Tag Agent' : 'Title Signature Notary',
+      category: 'title-notary',
+      cls: 'bg-sky-100 text-sky-950 border border-sky-300',
+    };
+  }
+  return {
+    label: 'Optional',
+    category: 'optional',
+    cls: 'bg-slate-100 text-slate-700 border border-slate-200',
+  };
+}
+
+const faqs = [
+  {
+    q: 'Which U.S. states require a notarized Bill of Sale in 2026?',
+    a: 'Six states enforce mandatory or conditional below-book notarization on private-party vehicle Bills of Sale or transfer affidavits: Louisiana, Maryland (Form VR-181 below book value), Montana (MV24 / title), Nebraska (Form 6 / lien releases), Ohio (title and accompanying Bill of Sale), and West Virginia (Form DMV-7-TR below 50% NADA loan value). Five additional states (Kentucky on TC 96-182, North Carolina, Oklahoma, Pennsylvania at a Tag Agent, and Wyoming) require notarization on the seller title signature.',
+  },
+  {
+    q: 'What is the Federal 20-Year Odometer Disclosure Rule (49 CFR § 580.17) in 2026?',
+    a: 'Under 49 CFR § 580.17, private sellers must provide a written odometer disclosure for all Model Year 2011 and newer motor vehicles under 16,000 lbs GVWR until 2031. Vehicles from Model Year 2010 and older are permanently exempt from federal odometer disclosure requirements, as are non-motorized trailers and watercraft.',
+  },
+  {
+    q: 'In which states do license plates stay with the vehicle after a private sale?',
+    a: 'Standard sequential license plates stay with the vehicle in six states: Alaska, California, Delaware, Hawaii, Minnesota, and Oregon. In all other 44 states plus Washington D.C., the seller must unscrew and retain the license plates before canceling auto insurance to avoid toll, camera ticket, and lapse penalties.',
+  },
+  {
+    q: 'Does an As-Is Bill of Sale release the seller from all post-sale DMV liability?',
+    a: 'An As-Is clause protects the seller against mechanical and warranty claims after delivery, but it does not automatically update state DMV ownership records. Sellers must also file their state Notice of Transfer or Release of Liability (such as California REG 138 within 5 days or Texas Form VTR-346 within 30 days) to stop future toll bills, parking citations, and towing liens.',
+  },
+];
+
+const canonicalUrl = `${SITE.url}/2026-state-bill-of-sale-notary-index/`;
+const pageTitle = '2026 50-State Bill of Sale & Notary Index | ClearBillOfSale';
+const pageDesc =
+  '2026 50-state DMV Bill of Sale & notary index: official forms, 6 mandatory notary states, 49 CFR 580 odometer rules, transfer deadlines & tax rates.';
+
+const asIsSnippet = `AS-IS CONDITION & SELLER RELEASE OF LIABILITY CLAUSE (2026 STANDARD):
+Seller transfers the described property strictly "AS-IS, WHERE-IS" with all faults and makes no express or implied warranties of merchantability or fitness for a particular purpose, except statutory disclosures required by state law. Seller warrants lawful title and zero undisclosed liens. Buyer acknowledges inspecting or waiving inspection prior to payment. Effective upon handover on [DATE] at [TIME], Buyer assumes sole responsibility for insurance, operation, tolls, citations, and DMV title transfer within the statutory state deadline.`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: '50 States', item: `${SITE.url}/states/` },
+      { '@type': 'ListItem', position: 3, name: '2026 State Bill of Sale & Notary Index', item: canonicalUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: '2026 50-State U.S. DMV Bill of Sale, Notary & Title Transfer Requirements Index',
+    description: pageDesc,
+    url: canonicalUrl,
+    version: '2026.1',
+    datePublished: '2026-01-15',
+    dateModified: '2026-04-01',
+    creator: {
+      '@type': 'Organization',
+      name: SITE.name,
+      url: SITE.url,
+    },
+    spatialCoverage: {
+      '@type': 'Place',
+      name: 'United States (All 50 States and Washington, D.C.)',
+    },
+    variableMeasured: [
+      'Official DMV Bill of Sale Form Number',
+      'Notarization Requirement Status',
+      'Buyer Title Transfer Window (Days)',
+      'Private-Party Motor Vehicle Sales/Excise Tax Rate',
+      'License Plate Disposition Rule',
+      '49 CFR § 580 Odometer Disclosure Applicability',
+    ],
+    license: `${SITE.url}/terms/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: '2026 50-State DMV Bill of Sale & Notary Requirements Index',
+    description: pageDesc,
+    url: canonicalUrl,
+    datePublished: '2026-01-15',
+    dateModified: '2026-04-01',
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.name,
+      url: SITE.url,
+      logo: { '@type': 'ImageObject', url: `${SITE.url}/og-cover.png` },
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={pageDesc} canonical={canonicalUrl} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <nav aria-label="Breadcrumb" class="text-xs text-[#4B5E6F] flex flex-wrap items-center gap-1.5">
+      <a href="/" class="hover:text-[#0F2537]">Home</a>
+      <span>/</span>
+      <a href="/states/" class="hover:text-[#0F2537]">50 States</a>
+      <span>/</span>
+      <span class="font-semibold text-[#0F2537]">2026 State Bill of Sale &amp; Notary Index</span>
+    </nav>
+
+    <!-- Authority Hero -->
+    <header class="rounded-2xl bg-[#0F2537] text-white p-6 sm:p-8 border-b-4 border-[#B45309] space-y-5">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="rounded-md bg-[#B45309] px-2.5 py-0.5 font-bold">2026 CANONICAL DMV DATASET</span>
+        <span class="rounded-full bg-white/15 px-2.5 py-0.5 font-semibold text-slate-200">All 50 States + Washington D.C.</span>
+        <span class="rounded-full bg-amber-300/20 border border-amber-300/40 px-2.5 py-0.5 font-semibold text-amber-200">49 CFR § 580.17 Verified</span>
+      </div>
+
+      <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold leading-tight">
+        2026 50-State DMV Bill of Sale &amp; Notary Requirements Index
+      </h1>
+
+      <p class="text-sm sm:text-base text-slate-300 max-w-4xl leading-relaxed">
+        Private-party motor vehicle, boat, and trailer transfers follow state-specific DMV statutes. This 2026 benchmark table compiles every U.S. jurisdiction’s official Bill of Sale form reference, mandatory vs. optional notarization rule, buyer title transfer window (ranging from 7 days to 60 days), license plate rule, private-sale tax structure, and federal 20-year odometer disclosure threshold.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a
+          href="/builder/"
+          class="rounded-xl bg-[#B45309] hover:bg-[#D97706] px-5 py-2.5 text-sm font-bold text-white shadow transition"
+        >
+          Open 50-State Bill of Sale PDF Builder →
+        </a>
+        <a
+          href="/dmv/"
+          class="rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition"
+        >
+          Top 10 States × Car, Boat &amp; Trailer Guides
+        </a>
+        <a
+          href="/states/"
+          class="rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition"
+        >
+          Browse All 51 State Pages
+        </a>
+      </div>
+    </header>
+
+    <!-- 4 National Benchmark Metric Cards -->
+    <section class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+      <div class="legal-card rounded-xl p-4 space-y-1">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">Mandatory / Conditional Notary</p>
+        <p class="font-serif-legal text-2xl font-bold text-[#0F2537]">{mandatoryNotaryStates.length} States</p>
+        <p class="text-[#4B5E6F]"><strong>{MANDATORY_NOTARY_CODES.join(', ')}</strong> enforce mandatory or below-book notarization.</p>
+      </div>
+      <div class="legal-card rounded-xl p-4 space-y-1">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">Title-Signature Notary</p>
+        <p class="font-serif-legal text-2xl font-bold text-[#0F2537]">{titleNotaryStates.length} States</p>
+        <p class="text-[#4B5E6F]"><strong>{titleNotaryStates.map((s) => s.code).join(', ')}</strong> require notarized title or Tag Agent signing.</p>
+      </div>
+      <div class="legal-card rounded-xl p-4 space-y-1">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">0% Private-Sale Sales Tax</p>
+        <p class="font-serif-legal text-2xl font-bold text-[#0F2537]">7 States</p>
+        <p class="text-[#4B5E6F]"><strong>AK, AZ, HI, MT, NH, NV, OR</strong> charge 0% state sales tax on casual private auto sales.</p>
+      </div>
+      <div class="legal-card rounded-xl p-4 space-y-1">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">Federal Odometer Cutoff</p>
+        <p class="font-serif-legal text-2xl font-bold text-[#0F2537]">2011+ MY</p>
+        <p class="text-[#4B5E6F]">49 CFR § 580.17 mandates mileage disclosure for Model Year 2011+ vehicles through 2031.</p>
+      </div>
+    </section>
+
+    <!-- Full 50-State + D.C. Interactive Benchmark Table -->
+    <section class="rounded-2xl border border-[#E5DFD3] bg-white p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Master Statutory Reference Table</p>
+          <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537] mt-0.5">
+            All 50 States &amp; D.C. DMV Form, Notary, Transfer Window &amp; Odometer Matrix (2026)
+          </h2>
+        </div>
+        <p id="index-count-badge" class="text-xs font-semibold text-[#4B5E6F]">Showing all 51 jurisdictions</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          id="index-search"
+          type="search"
+          placeholder="Search state, form # (REG 135, 130-U, HSMV 82050, VR-181), or rule..."
+          class="w-full sm:w-80 rounded-lg border border-[#D6CFC2] bg-[#FAF8F4] px-3.5 py-2 text-xs sm:text-sm text-[#0F2537]"
+        />
+        <button type="button" data-filter="all" class="idx-filter rounded-lg bg-[#0F2537] text-white px-3 py-2 text-xs font-bold cursor-pointer">
+          All (51)
+        </button>
+        <button type="button" data-filter="mandatory" class="idx-filter rounded-lg border border-amber-300 bg-amber-50 text-amber-950 px-3 py-2 text-xs font-bold cursor-pointer">
+          Bill of Sale Notary (6)
+        </button>
+        <button type="button" data-filter="title-notary" class="idx-filter rounded-lg border border-sky-300 bg-sky-50 text-sky-950 px-3 py-2 text-xs font-bold cursor-pointer">
+          Title Notary (5)
+        </button>
+        <button type="button" data-filter="zero-tax" class="idx-filter rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-950 px-3 py-2 text-xs font-bold cursor-pointer">
+          0% Tax (7)
+        </button>
+        <button type="button" data-filter="strict-window" class="idx-filter rounded-lg border border-[#D6CFC2] bg-white text-[#0F2537] px-3 py-2 text-xs font-bold cursor-pointer">
+          7–15 Day Window ({STRICT_WINDOW_STATES.length})
+        </button>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-[#E5DFD3]">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="bg-[#0F2537] text-white">
+            <tr>
+              <th class="p-3 font-semibold whitespace-nowrap">State</th>
+              <th class="p-3 font-semibold">Official DMV Form #</th>
+              <th class="p-3 font-semibold whitespace-nowrap">Notary Required?</th>
+              <th class="p-3 font-semibold whitespace-nowrap">Transfer Window</th>
+              <th class="p-3 font-semibold">Odometer, Lien &amp; Tax Notes</th>
+              <th class="p-3 font-semibold whitespace-nowrap">State Guide</th>
+            </tr>
+          </thead>
+          <tbody id="index-table-body" class="divide-y divide-[#E5DFD3] bg-white">
+            {indexRows.map(({ state: s, badge, isZeroTax, isStrict, top10Slug, searchText }) => (
+              <tr
+                class="idx-row hover:bg-[#FAF8F4] align-top"
+                data-search={searchText}
+                data-notary-cat={badge.category}
+                data-zero-tax={isZeroTax ? '1' : '0'}
+                data-strict={isStrict ? '1' : '0'}
+              >
+                <td class="p-3 whitespace-nowrap">
+                  <span class="font-bold text-[#0F2537]">{s.name}</span>
+                  <span class="ml-1 font-mono text-[10px] text-[#4B5E6F]">({s.code})</span>
+                </td>
+                <td class="p-3">
+                  <p class="font-semibold text-[#0F2537]">{s.dmvFormNumber}</p>
+                  <p class="text-[11px] text-[#4B5E6F] mt-0.5">{s.dmvAgency}</p>
+                </td>
+                <td class="p-3 whitespace-nowrap">
+                  <span class={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${badge.cls}`}>
+                    {badge.label}
+                  </span>
+                </td>
+                <td class="p-3 whitespace-nowrap">
+                  <p class="font-bold text-[#0F2537]">{s.transferDays} days</p>
+                  <p class="text-[11px] text-[#4B5E6F]">
+                    {s.plateRule === 'vehicle' ? 'Plates stay on car' : 'Seller keeps plates'}
+                  </p>
+                </td>
+                <td class="p-3 max-w-md space-y-1 text-[11px] text-[#334155] leading-relaxed">
+                  <p><strong>Tax:</strong> {s.salesTaxRange}.</p>
+                  <p><strong>Rule:</strong> {s.titleNotes}</p>
+                  <p class="text-[#4B5E6F]"><strong>Odometer / Notice:</strong> 2011+ MY disclosure (49 CFR § 580); {s.sellerNoticeForm}.</p>
+                </td>
+                <td class="p-3 whitespace-nowrap space-y-1">
+                  <div>
+                    <a href={`/states/${s.slug}/`} class="font-bold text-[#B45309] hover:underline">
+                      {s.code} Guide →
+                    </a>
+                  </div>
+                  <div>
+                    <a href={`/builder/?state=${s.code}&type=car`} class="text-[11px] font-semibold text-[#0F2537] hover:underline">
+                      Build PDF
+                    </a>
+                  </div>
+                  {top10Slug && (
+                    <div>
+                      <a href={`/dmv/${top10Slug}-used-car-bill-of-sale/`} class="text-[10px] font-semibold text-[#4B5E6F] hover:text-[#B45309] underline">
+                        Car / Boat / Trailer
+                      </a>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Deep-Dive Statutory Analysis (>=700 words concrete DMV facts) -->
+    <section class="grid lg:grid-cols-2 gap-6">
+      <div class="legal-card rounded-2xl p-6 space-y-3">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Notary Tiers Across All 50 States</p>
+        <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">
+          Mandatory Bill of Sale Notary vs. Title-Signature Notary vs. Optional States
+        </h2>
+        <p class="text-sm text-[#334155] leading-relaxed">
+          Private vehicle sellers frequently confuse Bill of Sale notarization with Certificate of Title notarization. Across the 50 U.S. states and Washington, D.C., 2026 DMV notary requirements fall into three clear statutory tiers:
+        </p>
+        <ul class="list-disc pl-5 text-sm text-[#334155] space-y-2 leading-relaxed">
+          <li>
+            <strong>Tier 1: Mandatory or Conditional Bill of Sale Notary (6 States — LA, MD, MT, NE, OH, WV).</strong> Louisiana requires notarization (or authentic act before a notary and two witnesses) on both the Bill of Sale and title. Ohio and Montana mandate notarized seller signatures on the title and enforce notarization on accompanying price records. Maryland (Form VR-181) requires notarization whenever a vehicle under 7 years old sells more than $500 or 20% below NADA book value, and West Virginia (Form DMV-7-TR) mandates notarization when the purchase price is below 50% of NADA clean loan value. Nebraska counties strictly verify signed Bills of Sale with Form 6 and require notarized lien releases.
+          </li>
+          <li>
+            <strong>Tier 2: Title-Signature Notary or Tag Agent Closing (5 States — KY, NC, OK, PA, WY).</strong> North Carolina, Oklahoma, and Wyoming do not require a notary seal on a standalone Bill of Sale, yet state law voids any private title assignment unless the seller signs the back of the Certificate of Title before a commissioned Notary Public. Kentucky requires notarization on Form TC 96-182 (Total Consideration Affidavit) to tax actual purchase price rather than NADA retail value. Pennsylvania requires both buyer and seller to sign Form MV-4ST together before a PennDOT Authorized Tag Agent.
+          </li>
+          <li>
+            <strong>Tier 3: Optional Notary (39 States + Washington, D.C.).</strong> High-volume states including California (REG 135), Texas (Form 130-U), Florida (HSMV 82050), New York (MV-912), Georgia (Form T-7), Illinois (VSD 703), Virginia (SUT-1), and Arizona (Form 48-2004) accept un-notarized signatures on standard private sales. Even in optional states, adding a notary block protects high-value transactions over $15,000, below-book sales, and out-of-state transfers.
+          </li>
+        </ul>
+      </div>
+
+      <div class="legal-card rounded-2xl p-6 space-y-3">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Federal &amp; State Compliance Rules</p>
+        <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">
+          Federal 20-Year Odometer Rule (49 CFR § 580) &amp; As-Is Liability Release
+        </h2>
+        <p class="text-sm text-[#334155] leading-relaxed">
+          Every state motor vehicle transfer sits underneath federal odometer disclosure law administered by the National Highway Traffic Safety Administration (NHTSA). Effective January 1, 2021, NHTSA doubled the disclosure window from 10 years to 20 years under <strong>49 CFR § 580.17</strong>:
+        </p>
+        <ul class="list-disc pl-5 text-sm text-[#334155] space-y-2 leading-relaxed">
+          <li>
+            <strong>Model Year 2011 and Newer Vehicles:</strong> Mandatory written mileage disclosure in 2026 and every year through 2031. Both buyer and seller must certify whether the reading reflects actual mileage, exceeds mechanical limits, or is not actual mileage. Omitting or falsifying the reading is a federal felony carrying civil penalties of up to $10,000 per violation or treble damages.
+          </li>
+          <li>
+            <strong>Exempt Categories in 2026:</strong> Vehicles from Model Year 2010 and older remain permanently exempt under the prior 10-year rule. Heavy vehicles with a Gross Vehicle Weight Rating (GVWR) over 16,000 lbs, non-motorized utility and boat trailers, and vessels/watercraft are also exempt from 49 CFR § 580 highway odometer statements (though documenting engine hours on boats and GVWR on trailers prevents registration delays).
+          </li>
+          <li>
+            <strong>As-Is Condition vs. Statutory Liability Release:</strong> An explicit <code>AS-IS, WHERE-IS</code> disclaimer bars implied warranty claims for post-sale mechanical repairs, but it cannot override mandatory state pre-sale duties such as California’s 90-day seller Smog Check requirement (Vehicle Code § 24007) or Missouri’s 60-day safety inspection rule. To terminate ongoing legal exposure for tolls, camera tickets, and impound fees, sellers must pair the signed Bill of Sale with their state’s Seller Release of Liability filing and remove license plates in the 44 plate-to-owner states (only <strong>{PLATE_WITH_CAR_CODES.join(', ')}</strong> leave standard sequential plates on the vehicle).
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Copyable Standard As-Is & Liability Release Clause -->
+    <section class="rounded-2xl border border-[#E5DFD3] bg-white p-5 sm:p-6 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Ready-to-Use Closing Language</p>
+          <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">
+            Standard 2026 "As-Is" &amp; Seller Release of Liability Clause
+          </h2>
+        </div>
+        <button
+          id="copy-index-clause"
+          type="button"
+          class="rounded-lg bg-[#0F2537] hover:bg-[#193A56] px-3.5 py-2 text-xs font-bold text-white cursor-pointer"
+        >
+          Copy Clause Text
+        </button>
+      </div>
+      <pre id="index-clause-text" class="rounded-xl border border-[#D6CFC2] bg-[#FAF8F4] p-4 text-xs text-[#0F2537] whitespace-pre-wrap leading-relaxed font-mono">{asIsSnippet}</pre>
+      <p class="text-xs text-[#4B5E6F]">
+        Need a typed, formatted PDF with automatic state venue wording, written check-style dollar words, and an auto-toggled Notary Block? <a href="/builder/" class="font-bold text-[#B45309] underline">Launch the ClearBillOfSale PDF Builder →</a> or estimate state taxes with our <a href="/calculators/vehicle-sales-tax-calculator/" class="font-bold text-[#0F2537] underline">50-State Vehicle Sales Tax Calculator</a>.
+      </p>
+    </section>
+
+    <!-- High-Intent 2D State x Asset Quick Links -->
+    <section class="rounded-2xl border border-[#E5DFD3] bg-[#FAF8F4] p-5 sm:p-6 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">State × Asset Deep Dives</p>
+          <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">
+            30 Specialized DMV, Boat &amp; Trailer Guides (Top 10 U.S. States)
+          </h2>
+        </div>
+        <a href="/dmv/" class="text-xs font-bold text-[#B45309] hover:underline">View All 30 State × Asset Guides →</a>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {TOP_10_STATES.map((t) => {
+          const st = STATES.find((x) => x.code === t.code)!;
+          return (
+            <a
+              href={`/dmv/${t.slugShort}-used-car-bill-of-sale/`}
+              class="rounded-lg border border-[#D6CFC2] bg-white hover:border-[#B45309] px-3 py-1.5 text-xs font-semibold text-[#0F2537]"
+            >
+              {st.name} Used Car ({st.code}) →
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section class="space-y-3">
+      <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">2026 State Bill of Sale &amp; Notary FAQs</h2>
+      {faqs.map((f) => (
+        <details class="rounded-xl border border-[#E5DFD3] bg-white p-4">
+          <summary class="cursor-pointer font-bold text-sm text-[#0F2537]">{f.q}</summary>
+          <p class="mt-2 text-sm text-[#4B5E6F] leading-relaxed">{f.a}</p>
+        </details>
+      ))}
+    </section>
+  </article>
+
+  <script>
+    const searchEl = document.getElementById('index-search') as HTMLInputElement | null;
+    const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('.idx-row'));
+    const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.idx-filter'));
+    const countBadge = document.getElementById('index-count-badge');
+    let activeFilter = 'all';
+
+    function applyFilters() {
+      const q = (searchEl?.value || '').trim().toLowerCase();
+      let visible = 0;
+      rows.forEach((row) => {
+        const hay = row.dataset.search || '';
+        const cat = row.dataset.notaryCat || '';
+        const zt = row.dataset.zeroTax === '1';
+        const st = row.dataset.strict === '1';
+        const matchFilter =
+          activeFilter === 'all' ||
+          (activeFilter === 'mandatory' && cat === 'mandatory') ||
+          (activeFilter === 'title-notary' && cat === 'title-notary') ||
+          (activeFilter === 'zero-tax' && zt) ||
+          (activeFilter === 'strict-window' && st);
+        const matchQuery = !q || hay.includes(q);
+        const show = matchFilter && matchQuery;
+        row.classList.toggle('hidden', !show);
+        if (show) visible++;
+      });
+      if (countBadge) {
+        countBadge.textContent = `Showing ${visible} of ${rows.length} jurisdictions`;
+      }
+    }
+
+    searchEl?.addEventListener('input', applyFilters);
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter || 'all';
+        applyFilters();
+      });
+    });
+
+    const copyBtn = document.getElementById('copy-index-clause');
+    const clauseEl = document.getElementById('index-clause-text');
+    copyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(clauseEl?.textContent || '');
+        if (copyBtn) {
+          copyBtn.textContent = 'Copied ✓';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy Clause Text';
+          }, 1800);
+        }
+      } catch {}
+    });
+  </script>
+</BaseLayout>

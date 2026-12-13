@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: `${SITE.url}/about/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/og-cover.png`,
+    email: SITE.email,
+    description: SITE.description,
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`About ${SITE.name} — Privacy-First Bill of Sale Software`}
+  description={`About ${SITE.name} — independent browser-local 50-state Bill of Sale PDF generator built with zero recurring $39/month subscriptions.`}
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-5 text-sm leading-relaxed text-[#334155]">
+    <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Independent Software</p>
+    <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold text-[#0F2537]">About {SITE.name}</h1>
+    <p>
+      {SITE.name} was built to fix a frustrating reality in private-party vehicle and equipment sales: most "free" Bill of Sale sites hide downloads behind credit-card trials that silently renew at $39 to $45 every month—while storing your home address, driver license number, and VIN on remote marketing servers.
+    </p>
+    <p>
+      We take the opposite approach. Every PDF on {SITE.name} renders 100% inside your own web browser with zero server upload, pairs all 50 states + D.C. DMV guidelines with real-time ISO-3779 VIN check-digit validation, and offers a transparent <strong>{SITE.priceDisplay} one-time</strong> Pro Dual-Copy PDF Pack alongside free watermarked drafts.
+    </p>
+    <p class="rounded-xl border border-[#E5DFD3] bg-white p-4 text-xs text-[#4B5E6F]">
+      <strong>Disclaimer:</strong> {SITE.name} provides self-help legal document formatting software and general DMV informational summaries. We are not a law firm, do not provide legal advice, and are not affiliated with any state DMV.
+    </p>
+    <p>
+      Questions, DMV form corrections, or support requests? Email us directly at <a href={`mailto:${SITE.email}`} class="font-bold text-[#B45309] underline">{SITE.email}</a>.
+    </p>
+  </section>
+</BaseLayout>

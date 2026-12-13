@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { STATIC_GUIDES } from '../../data/guides';
+
+const faqs = [
+  {
+    q: 'Which states require a notarized Bill of Sale in 2026?',
+    a: 'Six states enforce mandatory or conditional notarization on private Bills of Sale: Louisiana, Maryland (below book value), Montana, Nebraska, Ohio, and West Virginia. Five more states (KY, NC, OK, PA, WY) require notarization on the Certificate of Title assignment itself.',
+  },
+  {
+    q: 'Does a handwritten AS-IS Bill of Sale protect the seller after closing?',
+    a: 'Under UCC § 2-316, a clear AS-IS clause disclaims implied mechanical warranties when both parties sign, but it never shields a seller from undisclosed salvage titles, active bank liens, or mandatory state smog tests (such as California’s 90-day seller smog rule).',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'DMV Guides', item: `${SITE.url}/guides/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `DMV Compliance Guides & Checklists | ${SITE.name}`,
+    url: `${SITE.url}/guides/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`DMV Compliance Guides & Checklists | ${SITE.name}`}
+  description="Practical 2026 walkthroughs on 50-state Bill of Sale notarization, NHTSA’s 20-year Federal Odometer Rule, As-Is clauses, and private car sales."
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="max-w-3xl space-y-2">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Private-Party DMV Playbooks</p>
+        <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold text-[#0F2537]">
+          Bill of Sale, Notary &amp; Odometer Compliance Guides
+        </h1>
+        <p class="text-sm text-[#4B5E6F]">
+          Citation-backed playbooks verified against NHTSA 49 CFR Part 580, UCC § 2-316, and official state DMV transfer manuals across all 50 states.
+        </p>
+      </div>
+      <a href="/builder/" class="rounded-xl bg-[#B45309] hover:bg-[#92400E] px-4 py-2.5 text-xs font-bold text-white shadow whitespace-nowrap">
+        Create Bill of Sale PDF →
+      </a>
+    </div>
+
+    <div class="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-3">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">2026 Federal &amp; Multi-State Statutory Benchmarks</h2>
+      <div class="overflow-x-auto rounded-xl border border-[#E5DFD3]">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="bg-[#0F2537] text-white">
+            <tr>
+              <th class="p-2.5">Rule / Statute</th>
+              <th class="p-2.5">2026 Threshold</th>
+              <th class="p-2.5">Playbook</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E5DFD3]">
+            <tr><td class="p-2.5 font-bold">Federal Odometer Rule (49 CFR § 580.17)</td><td class="p-2.5">2011+ MY mandatory for 20 years until 2031 (2010 &amp; older exempt)</td><td class="p-2.5"><a href="/guides/federal-odometer-disclosure-20-year-rule/" class="font-bold text-[#B45309] underline">Read Odometer Guide →</a></td></tr>
+            <tr><td class="p-2.5 font-bold">Mandatory / Below-Book Notary States</td><td class="p-2.5">6 states: LA, MD, MT, NE, OH, WV</td><td class="p-2.5"><a href="/guides/does-a-bill-of-sale-need-to-be-notarized/" class="font-bold text-[#B45309] underline">Read Notary Guide →</a></td></tr>
+            <tr><td class="p-2.5 font-bold">UCC § 2-316 AS-IS Disclaimer</td><td class="p-2.5">Covers mechanical faults; never waives title/smog fraud</td><td class="p-2.5"><a href="/guides/as-is-vehicle-bill-of-sale-clause-guide/" class="font-bold text-[#B45309] underline">Copy AS-IS Wording →</a></td></tr>
+            <tr><td class="p-2.5 font-bold">Title-Exempt Classic Age Cutoffs</td><td class="p-2.5">VT 15+ years, CT 20+ years, NH 1999 &amp; older, GA 1985 &amp; older</td><td class="p-2.5"><a href="/guides/buying-a-used-car-without-a-title-rules/" class="font-bold text-[#B45309] underline">Read No-Title Guide →</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="list-disc pl-5 text-xs text-[#4B5E6F] space-y-1">
+        <li>Need a 1-page printable checklist for the bank lobby? <a href="/checklist/" class="font-bold text-[#B45309] underline">Open Closing-Day Fraud &amp; DMV Checklist →</a></li>
+        <li>Verify your 17-digit VIN before signing: <a href="/calculators/vin-check-digit-decoder/" class="font-bold text-[#0F2537] underline">Offline ISO-3779 VIN Validator →</a></li>
+        <li>Compare 50-state transfer windows (7–60 days) and notary rules: <a href="/states/" class="font-bold text-[#0F2537] underline">50-State DMV Directory →</a></li>
+        <li>Generate matched Buyer + Seller PDFs ($14.90 one-time, zero subscriptions): <a href="/builder/" class="font-bold text-[#B45309] underline">Launch Bill of Sale Builder →</a></li>
+      </ul>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-5">
+      {STATIC_GUIDES.map((g) => (
+        <a href={`/guides/${g.slug}/`} class="legal-card rounded-2xl p-5 flex flex-col justify-between gap-3 group">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold uppercase tracking-wider text-[#B45309]">{g.category}</span>
+              <span class="text-[#4B5E6F]">{g.readTime}</span>
+            </div>
+            <h2 class="font-serif-legal text-xl font-bold text-[#0F2537] group-hover:text-[#B45309]">{g.title}</h2>
+            <p class="text-xs text-[#4B5E6F] leading-relaxed">{g.description}</p>
+          </div>
+          <span class="text-xs font-bold text-[#B45309]">Read guide →</span>
+        </a>
+      ))}
+    </div>
+
+    <div class="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-3">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">Common Compliance Questions</h2>
+      <div class="divide-y divide-[#EFEAE0]">
+        {faqs.map((f) => (
+          <div class="py-3 first:pt-0 last:pb-0 space-y-1">
+            <h3 class="text-sm font-bold text-[#0F2537]">{f.q}</h3>
+            <p class="text-xs text-[#4B5E6F] leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

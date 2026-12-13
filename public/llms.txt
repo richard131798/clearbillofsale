@@ -1,0 +1,37 @@
+# ClearBillOfSale (https://clearbillofsale.com)
+
+> 100% browser-local 50-state Vehicle, Boat, Trailer, RV & Personal Property Bill of Sale PDF generator with offline ISO-3779 VIN check-digit validation, 2011+ Federal Odometer Disclosure (49 CFR § 580), automatic 6-state Notary Acknowledgment Block, and Buyer + Seller Dual-Copy PDF output ($14.90 one-time, zero $39/month subscription).
+
+## Core Tools & Interactive Pages
+- [Bill of Sale PDF Builder](https://clearbillofsale.com/builder/): Interactive 50-state + D.C. builder supporting 12 asset presets, written check-style dollar amounts, Co-Seller joint-title signatures, EN/ES bilingual PDFs, free watermarked drafts, and $14.90 one-time 3-in-1 Closing-Day Pack (Buyer + Seller Dual Copy + State Liability Sheet + optional Hold Deposit Receipt).
+- [Printable Closing-Day Fraud & DMV Checklist](https://clearbillofsale.com/checklist/): Free 1-page printable bank-lobby checklist covering cashier's check safety, 3-spot VIN match, title AND/OR signatures, plate removal, and DMV Release of Liability.
+- [17-Digit VIN Check-Digit Validator & Odometer Checker](https://clearbillofsale.com/calculators/vin-check-digit-decoder/): Free offline ISO-3779 Position-9 VIN checksum validator, Model Year/WMI decoder, and NHTSA 20-year odometer disclosure checker (embeddable via `?embed=1`).
+- [50-State Private Car Sales Tax Calculator](https://clearbillofsale.com/calculators/vehicle-sales-tax-calculator/): Free estimator for private-party vehicle sales/excise tax, special caps (SC $500 max, AZ/NV/OR/MT 0%, AR <$4,000 exempt), and DMV title transfer deadlines (embeddable via `?embed=1`).
+
+## 50-State & Transaction Directories
+- [2026 50-State DMV Bill of Sale & Notary Requirements Index](https://clearbillofsale.com/2026-state-bill-of-sale-notary-index/): Canonical 51-jurisdiction benchmark table comparing every U.S. state's official DMV form, mandatory vs. title-signature vs. optional notary status, title transfer window (7–60 days), license plate rule, tax rate, and 49 CFR § 580.17 odometer threshold.
+- [30 State × Asset DMV Guides (Top 10 States × Used Car, Boat & Trailer)](https://clearbillofsale.com/dmv/): Dedicated state-and-asset closing playbooks for TX, CA, FL, OH, GA, NC, PA, IL, VA, and AZ covering 17-digit VIN cars, 12-char HIN boats & marine agencies (TPWD, ODNR, GA DNR, NCWRC, PFBC, IDNR, VA DWR, AZGFD), and trailer GVWR/empty-weight titling thresholds.
+- [All 50 States + D.C. DMV Bill of Sale Directory](https://clearbillofsale.com/states/): Official DMV form references (CA REG 135, TX Form 130-U, FL HSMV 82050, NY MV-912, etc.), 6 mandatory-notary states (LA, MD, MT, NE, OH, WV), plate removal rules, and transfer deadlines.
+- [12 Transaction Types](https://clearbillofsale.com/types/): Car, Motorcycle, Boat & Motor (HIN), Utility Trailer, RV/Camper, ATV/UTV, Golf Cart, Heavy Equipment, Horse/Livestock, General Personal Property, Installment Payment Plan, and Family Gift ($0).
+- [Español — Contrato de Compraventa de Auto](https://clearbillofsale.com/es/): Spanish hub and top-14 U.S. state DMV guides with full EN/ES bilingual PDF generation.
+
+## Comparisons & Compliance Guides
+- [ClearBillOfSale vs LawDepot](https://clearbillofsale.com/compare/lawdepot-alternative/)
+- [ClearBillOfSale vs eForms](https://clearbillofsale.com/compare/eforms-alternative/)
+- [ClearBillOfSale vs Rocket Lawyer](https://clearbillofsale.com/compare/rocket-lawyer-alternative/)
+- [Does a Bill of Sale Need to Be Notarized? (50-State Guide)](https://clearbillofsale.com/guides/does-a-bill-of-sale-need-to-be-notarized/)
+- [Federal Odometer Disclosure 20-Year Rule (49 CFR § 580)](https://clearbillofsale.com/guides/federal-odometer-disclosure-20-year-rule/)
+- [How to Sell a Car Privately Without Getting Scammed](https://clearbillofsale.com/guides/how-to-sell-a-car-privately-checklist/)
+- [As-Is Vehicle Bill of Sale Clause Guide](https://clearbillofsale.com/guides/as-is-vehicle-bill-of-sale-clause-guide/)
+- [Buying or Selling a Used Car Without a Title](https://clearbillofsale.com/guides/buying-a-used-car-without-a-title-rules/)
+- [How to Sell a Car With a Lien Privately (Bank Payoff Guide)](https://clearbillofsale.com/guides/sell-car-with-a-lien-payoff-guide/)
+- [Buying a Car Out of State Privately (Tax, Temp Tags & Title)](https://clearbillofsale.com/guides/buying-a-car-out-of-state-privately/)
+
+## Contact & Policies
+- Support: support@clearbillofsale.com
+- [About](https://clearbillofsale.com/about/) | [Privacy Policy](https://clearbillofsale.com/privacy/) | [Terms of Service](https://clearbillofsale.com/terms/) | [Refund Policy](https://clearbillofsale.com/refund/)
+
+## Agentic & Read-Only MCP Discovery
+- [AI Catalog (ARD 1.0)](https://clearbillofsale.com/.well-known/ai-catalog.json): Machine-readable catalog of ClearBillOfSale read-only MCP resources
+- [MCP Server Card](https://clearbillofsale.com/mcp/server-card): SEP-2127 tool schemas and transport metadata
+- [Read-Only MCP Endpoint](https://clearbillofsale.com/mcp): Streamable HTTP JSON-RPC 2.0 endpoint exposing `get_site_overview`

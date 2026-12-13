@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { STATE_ASSET_COMBOS, TOP_10_STATES, ASSET_DEFINITIONS } from '../../data/stateAssetCombos';
+import { STATE_BY_CODE } from '../../data/states';
+
+const usedCarCombos = STATE_ASSET_COMBOS.filter((c) => c.assetKey === 'used-car');
+const boatCombos = STATE_ASSET_COMBOS.filter((c) => c.assetKey === 'boat-watercraft');
+const trailerCombos = STATE_ASSET_COMBOS.filter((c) => c.assetKey === 'trailer');
+
+const canonicalUrl = `${SITE.url}/dmv/`;
+const pageTitle = 'State × Asset DMV Bill of Sale Guides (2026) | ClearBillOfSale';
+const pageDesc =
+  '30 state-specific 2026 Bill of Sale guides for Used Cars, Boats (HIN) & Trailers (GVWR) across TX, CA, FL, OH, GA, NC, PA, IL, VA & AZ.';
+
+const faqs = [
+  {
+    q: 'Why do boats and trailers use different agencies from used cars?',
+    a: 'Most states split jurisdiction across agencies: Texas titles boats and outboard motors via Texas Parks & Wildlife (TPWD) while TxDMV titles cars and trailers over 4,000 lbs GVWR; Georgia and Arizona are non-title states for boats handled by DNR and AZGFD; Pennsylvania splits boats (PFBC) from highway trailers (PennDOT).',
+  },
+  {
+    q: 'Which of the top 10 states exempt light utility trailers from titling?',
+    a: 'Three of the top 10 states exempt light trailers: Georgia titles zero utility/boat trailers of any weight, Texas exempts trailers at or under 4,000 lbs GVWR, Florida exempts trailers under 2,000 lbs net empty weight, and Ohio exempts non-commercial trailers under 4,000 lbs empty weight.',
+  },
+  {
+    q: 'Do private-party boat or trailer sales require a 49 CFR § 580 odometer statement?',
+    a: 'No. Federal 49 CFR § 580.17 odometer disclosure applies only to motorized highway vehicles (Model Year 2011+ under 16,000 lbs GVWR). Boats require a 12-character Hull Identification Number (HIN) and outboard motor serial number, while trailers require a VIN/serial number and GVWR or empty weight.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'State × Asset DMV Guides', item: canonicalUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '2026 Top 10 States × Car, Boat & Trailer Bill of Sale Guides',
+    numberOfItems: STATE_ASSET_COMBOS.length,
+    itemListElement: STATE_ASSET_COMBOS.map((c, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: `${c.state.name} ${c.asset.name} Bill of Sale`,
+      url: `${SITE.url}/dmv/${c.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={pageDesc} canonical={canonicalUrl} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <nav aria-label="Breadcrumb" class="text-xs text-[#4B5E6F] flex flex-wrap items-center gap-1.5">
+      <a href="/" class="hover:text-[#0F2537]">Home</a>
+      <span>/</span>
+      <span class="font-semibold text-[#0F2537]">State × Asset DMV Guides</span>
+    </nav>
+
+    <header class="rounded-2xl bg-[#0F2537] text-white p-6 sm:p-8 border-b-4 border-[#B45309] space-y-4">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="rounded-md bg-[#B45309] px-2.5 py-0.5 font-bold">30 STATE × ASSET PLAYBOOKS</span>
+        <span class="rounded-full bg-white/15 px-2.5 py-0.5 font-semibold text-slate-200">Top 10 U.S. States · 2026 Rules</span>
+      </div>
+      <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold leading-tight">
+        2026 State × Asset Bill of Sale Guides: Used Cars, Boats &amp; Trailers
+      </h1>
+      <p class="text-sm sm:text-base text-slate-300 max-w-4xl leading-relaxed">
+        Private vehicle, marine, and trailer paperwork splits across separate state agencies, weight thresholds, tax caps, and notary statutes. Pick your exact state and asset below for official 2026 agency forms, copyable As-Is clauses, and a pre-filled browser PDF builder.
+      </p>
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a href="/builder/" class="rounded-xl bg-[#B45309] hover:bg-[#D97706] px-5 py-2.5 text-sm font-bold text-white shadow">
+          Launch 50-State PDF Builder →
+        </a>
+        <a href="/2026-state-bill-of-sale-notary-index/" class="rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white">
+          Full 50-State Notary &amp; DMV Index →
+        </a>
+      </div>
+    </header>
+
+    <!-- 10-State x 3-Asset Comparison Matrix -->
+    <section class="rounded-2xl border border-[#E5DFD3] bg-white p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Quick Statutory Comparison</p>
+          <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">
+            Top 10 States: Car, Boat &amp; Trailer Agency Matrix (2026)
+          </h2>
+        </div>
+        <input
+          id="dmv-hub-search"
+          type="search"
+          placeholder="Filter by state (Texas, Ohio, Florida...)"
+          class="w-full sm:w-64 rounded-lg border border-[#D6CFC2] bg-[#FAF8F4] px-3 py-1.5 text-xs text-[#0F2537]"
+        />
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-[#E5DFD3]">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="bg-[#0F2537] text-white">
+            <tr>
+              <th class="p-3 font-semibold">State</th>
+              <th class="p-3 font-semibold">Used Car &amp; Truck (17-Digit VIN)</th>
+              <th class="p-3 font-semibold">Boat &amp; Watercraft (12-Char HIN)</th>
+              <th class="p-3 font-semibold">Utility &amp; Boat Trailer (GVWR)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E5DFD3] bg-white">
+            {TOP_10_STATES.map(({ code, slugShort }) => {
+              const st = STATE_BY_CODE[code]!;
+              const car = usedCarCombos.find((c) => c.stateCode === code)!;
+              const boat = boatCombos.find((c) => c.stateCode === code)!;
+              const trailer = trailerCombos.find((c) => c.stateCode === code)!;
+              return (
+                <tr class="dmv-matrix-row hover:bg-[#FAF8F4] align-top" data-state={`${st.name} ${st.code}`.toLowerCase()}>
+                  <td class="p-3 whitespace-nowrap">
+                    <a href={`/states/${st.slug}/`} class="font-bold text-[#0F2537] hover:text-[#B45309]">
+                      {st.name} ({st.code})
+                    </a>
+                    <p class="text-[10px] text-[#4B5E6F] mt-0.5">{st.transferDays}d car window</p>
+                  </td>
+                  <td class="p-3 space-y-1">
+                    <a href={`/dmv/${slugShort}-used-car-bill-of-sale/`} class="font-bold text-[#B45309] hover:underline block">
+                      {st.name} Used Car Guide →
+                    </a>
+                    <p class="text-[11px] text-[#4B5E6F]">{car.specifics.officialForm}</p>
+                  </td>
+                  <td class="p-3 space-y-1">
+                    <a href={`/dmv/${slugShort}-boat-watercraft-bill-of-sale/`} class="font-bold text-[#B45309] hover:underline block">
+                      {st.name} Boat &amp; HIN Guide →
+                    </a>
+                    <p class="text-[11px] text-[#4B5E6F]">{boat.specifics.agency}</p>
+                  </td>
+                  <td class="p-3 space-y-1">
+                    <a href={`/dmv/${slugShort}-trailer-bill-of-sale/`} class="font-bold text-[#B45309] hover:underline block">
+                      {st.name} Trailer Guide →
+                    </a>
+                    <p class="text-[11px] text-[#4B5E6F]">{trailer.specifics.officialForm}</p>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Grouped Asset Sections -->
+    {[
+      { key: 'used-car', def: ASSET_DEFINITIONS['used-car'], items: usedCarCombos },
+      { key: 'boat-watercraft', def: ASSET_DEFINITIONS['boat-watercraft'], items: boatCombos },
+      { key: 'trailer', def: ASSET_DEFINITIONS['trailer'], items: trailerCombos },
+    ].map((group) => (
+      <section class="space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">10 State Guides · {group.def.identifierLabel}</p>
+            <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">{group.def.name} Bill of Sale by State</h2>
+          </div>
+          <a href={group.def.typePageHref} class="text-xs font-bold text-[#B45309] hover:underline">
+            National {group.def.titleNoun} Template →
+          </a>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {group.items.map((item) => (
+            <a
+              href={`/dmv/${item.slug}/`}
+              class="legal-card rounded-xl p-4 flex flex-col justify-between gap-2 group"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-bold text-sm text-[#0F2537] group-hover:text-[#B45309]">{item.state.name}</span>
+                  <span class="rounded bg-[#FAF8F4] border border-[#E5DFD3] px-1.5 py-0.5 text-[10px] font-bold text-[#0F2537]">
+                    {item.stateCode}
+                  </span>
+                </div>
+                <p class="text-[11px] text-[#4B5E6F] mt-1 line-clamp-2">{item.specifics.officialForm}</p>
+              </div>
+              <div class="pt-2 border-t border-[#EFEAE0] flex items-center justify-between text-[10px] text-[#4B5E6F]">
+                <span>{item.specifics.transferWindowDays}d deadline</span>
+                <span class="font-bold text-[#B45309]">Open →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <!-- Key Takeaways Bullet List + FAQs -->
+    <section class="rounded-2xl border border-[#E5DFD3] bg-white p-5 sm:p-6 space-y-3">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">Key Multi-Asset Rules Before Closing</h2>
+      <ul class="list-disc pl-5 text-xs sm:text-sm text-[#334155] space-y-1.5 leading-relaxed">
+        <li><strong>Always split boat hull, outboard motor, and trailer prices:</strong> States like Texas (TPWD vs. TxDMV), Virginia (2% $2,000-cap DWR boat tax vs. 4.15% DMV trailer tax), and North Carolina (3% $1,500-cap vessel tax) process hulls and trailers at separate offices under separate tax rates.</li>
+        <li><strong>Check empty-weight vs. GVWR trailer thresholds:</strong> Texas titles trailers over 4,000 lbs GVWR, Florida titles trailers at 2,000 lbs+ empty weight, Ohio titles trailers at 4,000 lbs+ empty weight, and Georgia titles zero utility trailers while California, North Carolina, Pennsylvania, Illinois, Virginia, and Arizona title all highway trailers.</li>
+        <li><strong>Use our free pre-closing tools:</strong> Validate 17-digit VINs with the <a href="/calculators/vin-check-digit-decoder/" class="font-bold text-[#B45309] underline">ISO-3779 VIN Validator</a>, estimate state transfer tax via the <a href="/calculators/vehicle-sales-tax-calculator/" class="font-bold text-[#B45309] underline">50-State Sales Tax Calculator</a>, or print our <a href="/checklist/" class="font-bold text-[#0F2537] underline">1-Page Closing Checklist</a>.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">State × Asset Transfer FAQs</h2>
+      {faqs.map((f) => (
+        <details class="rounded-xl border border-[#E5DFD3] bg-white p-4">
+          <summary class="cursor-pointer font-bold text-sm text-[#0F2537]">{f.q}</summary>
+          <p class="mt-2 text-sm text-[#4B5E6F] leading-relaxed">{f.a}</p>
+        </details>
+      ))}
+    </section>
+  </article>
+
+  <script>
+    const input = document.getElementById('dmv-hub-search') as HTMLInputElement | null;
+    const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('.dmv-matrix-row'));
+    input?.addEventListener('input', () => {
+      const q = (input.value || '').trim().toLowerCase();
+      rows.forEach((r) => {
+        const hay = r.dataset.state || '';
+        r.classList.toggle('hidden', Boolean(q) && !hay.includes(q));
+      });
+    });
+  </script>
+</BaseLayout>

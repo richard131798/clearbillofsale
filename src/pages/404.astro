@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout title={`Page Not Found | ${SITE.name}`} noindex={true}>
+  <section class="mx-auto max-w-xl px-4 py-20 text-center space-y-4">
+    <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">404 · Page Not Found</p>
+    <h1 class="font-serif-legal text-3xl font-bold text-[#0F2537]">We couldn’t find that page.</h1>
+    <p class="text-sm text-[#4B5E6F]">Jump straight into our 50-state Bill of Sale PDF Builder or browse state DMV rules below.</p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <a href="/builder/" class="rounded-xl bg-[#0F2537] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#193A56]">Open Bill of Sale Builder →</a>
+      <a href="/states/" class="rounded-xl border border-[#D6CFC2] bg-white px-4 py-2.5 text-xs font-bold text-[#0F2537]">Browse 50 States</a>
+    </div>
+  </section>
+  <script is:inline>
+    (function () {
+      if (sessionStorage.getItem('mf_404_sent')) return;
+      sessionStorage.setItem('mf_404_sent', '1');
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({ type: 'not_found', path: location.pathname }),
+      }).catch(function () {});
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { STATES, MANDATORY_NOTARY_CODES } from '../../data/states';
+
+const faqs = [
+  {
+    q: 'Do license plates stay with the car or the seller in a private sale?',
+    a: 'In 44 states plus Washington D.C., the seller must unscrew and remove the license plates at closing so toll, parking, and camera tickets never follow the old registration. Only 6 states (AK, CA, DE, HI, MN, and OR) keep standard plates with the vehicle.',
+  },
+  {
+    q: 'How many days does the buyer have to transfer a title after signing?',
+    a: 'Title transfer deadlines range from 7 days (Georgia, Massachusetts, Mississippi) and 10 days (California, Minnesota, New Jersey) up to 30 days (Texas, Florida, New York) or 60 days in select jurisdictions. Missing the statutory window triggers DMV late fees.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: '50 States DMV Rules', item: `${SITE.url}/states/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '2026 50-State Bill of Sale Forms & DMV Transfer Directory',
+    url: `${SITE.url}/states/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="50-State Bill of Sale Forms & Notary Rules | ClearBillOfSale"
+  description="Browse 2026 DMV Bill of Sale rules for all 50 states & D.C.: official forms, 6 mandatory notary states, license plate rules, and title transfer deadlines."
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 py-10 space-y-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="max-w-3xl space-y-2">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">All 50 States + Washington D.C.</p>
+        <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold text-[#0F2537]">
+          2026 State-by-State Bill of Sale &amp; DMV Transfer Directory
+        </h1>
+        <p class="text-sm text-[#4B5E6F]">
+          Every state handles license plates, 7–60 days transfer windows, 0%–8.25% sales tax, and notarization differently. Six states (<strong>{MANDATORY_NOTARY_CODES.join(', ')}</strong>) enforce mandatory or below-book notarization on private Bills of Sale under 2026 state DMV statutes, alongside federal 49 CFR § 580 odometer rules (20 years for 2011+ vehicles).
+        </p>
+      </div>
+      <a href="/builder/" class="rounded-xl bg-[#B45309] hover:bg-[#92400E] px-4 py-2.5 text-xs font-bold text-white shadow whitespace-nowrap">
+        Open 50-State PDF Builder →
+      </a>
+    </div>
+
+    <!-- High-Signal National Cheat Sheet Table (Featured Snippet / AI Overview Magnet) -->
+    <div class="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-3">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">2026 U.S. Private Vehicle Sale Cheat Sheet</h2>
+      <div class="overflow-x-auto rounded-xl border border-[#E5DFD3]">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="bg-[#0F2537] text-white">
+            <tr>
+              <th class="p-2.5">DMV Rule Category</th>
+              <th class="p-2.5">Applicable States (2026)</th>
+              <th class="p-2.5">Closing-Day Takeaway</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E5DFD3]">
+            <tr><td class="p-2.5 font-bold">Mandatory / Below-Book Notary (6)</td><td class="p-2.5 font-mono">LA, MD, MT, NE, OH, WV</td><td class="p-2.5 text-[#4B5E6F]">Do NOT pre-sign at home—sign before a Notary Public (our Builder auto-enables the Notary Block).</td></tr>
+            <tr><td class="p-2.5 font-bold">Title Signature Notary States (5)</td><td class="p-2.5 font-mono">KY (TC 96-182), NC, OK, PA, WY</td><td class="p-2.5 text-[#4B5E6F]">Seller’s signature on the Certificate of Title must be notarized (or closed at a PA Tag Agent).</td></tr>
+            <tr><td class="p-2.5 font-bold">Plates Stay With Vehicle (6)</td><td class="p-2.5 font-mono">AK, CA, DE, HI, MN, OR</td><td class="p-2.5 text-[#4B5E6F]">In all other 44 states + D.C., seller MUST unscrew and keep license plates at sale.</td></tr>
+            <tr><td class="p-2.5 font-bold">0% State Tax on Private Sales (7)</td><td class="p-2.5 font-mono">AK, AZ, DE*, HI, MT, NH, NV, OR</td><td class="p-2.5 text-[#4B5E6F]">AZ &amp; NV exempt private sales from sales tax (*DE charges a 4.25% document fee instead; SC caps tax at $500).</td></tr>
+            <tr><td class="p-2.5 font-bold">Strictest Transfer Windows (7–10 days)</td><td class="p-2.5 font-mono">GA (7 days), MA (7 days), MS (7 days), CA (10 days), MN (10 days), NJ (10 days)</td><td class="p-2.5 text-[#4B5E6F]">Missing the deadline triggers immediate DMV late penalties or registration blocks.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="list-disc pl-5 text-xs text-[#4B5E6F] space-y-1">
+        <li>Need the full side-by-side 50-state statutory matrix? Open the <a href="/2026-state-bill-of-sale-notary-index/" class="font-bold text-[#B45309] underline">2026 50-State Bill of Sale &amp; Notary Requirements Index →</a></li>
+        <li>Selling a car, boat (HIN), or trailer (GVWR) in TX, CA, FL, OH, GA, NC, PA, IL, VA, or AZ? Browse our <a href="/dmv/" class="font-bold text-[#0F2537] underline">30 State × Asset DMV Guides →</a></li>
+        <li>Need a 1-page bank-lobby checklist? Print our <a href="/checklist/" class="font-bold text-[#B45309] underline">Closing-Day Fraud &amp; DMV Checklist</a>.</li>
+        <li>Ready to generate a typed, error-checked PDF ($14.90 one-time)? <a href="/builder/" class="font-bold text-[#0F2537] underline">Launch the 3-in-1 Bill of Sale Builder →</a></li>
+      </ul>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <input
+        id="state-search"
+        type="search"
+        placeholder="Filter by state name, code, or DMV form (e.g. REG 135, Texas, Notary)…"
+        class="w-full sm:max-w-md rounded-xl border border-[#D6CFC2] bg-white px-4 py-2.5 text-sm"
+      />
+      <button id="btn-only-notary" type="button" class="rounded-xl border border-amber-400 bg-amber-50 px-3.5 py-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100 cursor-pointer">
+        Show Only Notary States (6)
+      </button>
+    </div>
+
+    <div id="state-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {STATES.map((s) => (
+        <a
+          href={`/states/${s.slug}/`}
+          data-search={`${s.name} ${s.code} ${s.dmvFormNumber} ${s.dmvAgency} ${s.notaryRequired ? 'notary' : ''}`.toLowerCase()}
+          data-notary={s.notaryRequired ? '1' : '0'}
+          class="state-card legal-card rounded-xl p-4 flex flex-col justify-between gap-2.5 group"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-serif-legal text-lg font-bold text-[#0F2537] group-hover:text-[#B45309]">
+                {s.name} ({s.code})
+              </h2>
+              <span class={`rounded-full px-2 py-0.5 text-[10px] font-bold ${s.notaryRequired ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-600'}`}>
+                {s.notaryRequired ? 'Notary Required' : 'No Notary'}
+              </span>
+            </div>
+            <p class="text-xs font-semibold text-[#0F2537] mt-1">{s.dmvFormNumber}</p>
+            <p class="text-[11px] text-[#4B5E6F] mt-1">{s.dmvAgency}</p>
+          </div>
+          <div class="pt-2 border-t border-[#EFEAE0] flex items-center justify-between text-[11px] text-[#4B5E6F]">
+            <span>{s.transferDays} days transfer • {s.plateRule === 'vehicle' ? 'Plates stay' : 'Seller removes plates'}</span>
+            <span class="font-bold text-[#B45309]">Open →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <div class="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-3">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">State DMV Transfer FAQs</h2>
+      <div class="divide-y divide-[#EFEAE0]">
+        {faqs.map((f) => (
+          <div class="py-3 first:pt-0 last:pb-0 space-y-1">
+            <h3 class="text-sm font-bold text-[#0F2537]">{f.q}</h3>
+            <p class="text-xs text-[#4B5E6F] leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const input = document.getElementById('state-search') as HTMLInputElement | null;
+    const btnNotary = document.getElementById('btn-only-notary') as HTMLButtonElement | null;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.state-card'));
+    let onlyNotary = false;
+
+    function filter() {
+      const q = (input?.value || '').trim().toLowerCase();
+      cards.forEach((c) => {
+        const hay = c.dataset.search || '';
+        const isNotary = c.dataset.notary === '1';
+        const show = (!onlyNotary || isNotary) && (!q || hay.includes(q));
+        c.classList.toggle('hidden', !show);
+      });
+    }
+
+    input?.addEventListener('input', filter);
+    btnNotary?.addEventListener('click', () => {
+      onlyNotary = !onlyNotary;
+      if (btnNotary) {
+        btnNotary.textContent = onlyNotary ? 'Showing Notary States (Show All 51)' : 'Show Only Notary States (6)';
+      }
+      filter();
+    });
+  </script>
+</BaseLayout>

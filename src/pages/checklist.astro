@@ -1,0 +1,183 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const faqs = [
+  {
+    q: 'What is the safest payment method for a private-party car sale?',
+    a: 'Meet inside the buyer’s bank branch and watch the bank teller print a cashier’s check directly in your name, or deposit cash with the teller before signing over the title. Never accept mailed checks, third-party escrow websites, or Zelle/Venmo payments from strangers.',
+  },
+  {
+    q: 'What if the Certificate of Title lists two owners joined by "AND"?',
+    a: 'When two names are joined by "AND" (e.g., "John Doe AND Jane Doe"), BOTH co-owners must sign the title assignment and Bill of Sale. If joined by "OR", either owner can sign alone.',
+  },
+  {
+    q: 'Should I cancel my car insurance immediately after handing over the keys?',
+    a: 'No. In states like New York, Maryland, Florida, Nevada, Virginia, and Washington D.C., canceling insurance before surrendering plates or filing a DMV Release of Liability triggers automatic $150–$250+ lapse fines. File your Seller Notice and remove/turn in plates FIRST.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Closing-Day Checklist', item: `${SITE.url}/checklist/` },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Private Car Sale Closing Checklist (Printable) | ClearBillOfSale"
+  description="Free 1-page printable private-party car sale checklist: bank-verified payment rules, 3-spot VIN match, title AND/OR signatures, plate removal, and DMV Release of Liability."
+  jsonLd={jsonLd}
+>
+  <style>
+    @media print {
+      header, footer, .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f2537 !important; }
+      .print-sheet { box-shadow: none !important; border: 1px solid #cbd5e1 !important; padding: 16px !important; }
+    }
+  </style>
+
+  <article class="mx-auto max-w-4xl px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <div class="no-print flex flex-wrap items-end justify-between gap-4">
+      <div class="space-y-1.5 max-w-2xl">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Free Printable 1-Page Reference</p>
+        <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold text-[#0F2537]">
+          Private-Party Car Sale Closing-Day Fraud &amp; DMV Checklist
+        </h1>
+        <p class="text-sm text-[#4B5E6F]">
+          Print this single page and bring it to the bank lobby or closing table so neither buyer nor seller misses a DMV step, gets hit with a counterfeit cashier’s check, or inherits post-sale toll bills.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-print-checklist" type="button" class="rounded-xl bg-[#0F2537] hover:bg-[#193A56] px-4 py-2.5 text-xs font-bold text-white cursor-pointer">
+          Print 1-Page Checklist
+        </button>
+        <a href="/builder/" class="rounded-xl bg-[#B45309] hover:bg-[#92400E] px-4 py-2.5 text-xs font-bold text-white">
+          Create Bill of Sale PDF →
+        </a>
+      </div>
+    </div>
+
+    <!-- Printable 1-Page Sheet -->
+    <div class="print-sheet rounded-2xl border border-[#D6CFC2] bg-white p-5 sm:p-7 shadow-sm space-y-6">
+      <div class="bg-[#0F2537] text-white rounded-xl px-5 py-4 border-b-4 border-[#B45309] flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="font-serif-legal text-lg font-bold">PRIVATE-PARTY VEHICLE CLOSING CHECKLIST (2026)</p>
+          <p class="text-xs text-slate-300">Bring to Bank Lobby or Notary Counter • Buyer &amp; Seller Fraud Protection Sheet</p>
+        </div>
+        <span class="rounded bg-[#B45309] px-2.5 py-1 text-[10px] font-bold uppercase">ClearBillOfSale.com</span>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-5 text-xs sm:text-sm">
+        <section class="space-y-2.5">
+          <h2 class="font-serif-legal text-lg font-bold text-[#0F2537] border-b border-[#E5DFD3] pb-1">
+            Phase 1: Before Meeting &amp; Payment Verification
+          </h2>
+          <ul class="space-y-2 text-[#334155]">
+            <li class="flex gap-2"><span class="font-mono font-bold">☐</span><span><strong>Check the 17-digit VIN in 3 places:</strong> driver-side windshield plate, driver door jamb sticker, and Certificate of Title (validate check digit at <code>clearbillofsale.com/calculators/vin-check-digit-decoder/</code>).</span></li>
+            <li class="flex gap-2"><span class="font-mono font-bold">☐</span><span><strong>Confirm zero active liens or salvage brands:</strong> inspect the Lienholder box on the title (if a bank is listed, require an original signed Lien Release letter) and run free NICB VINCheck.</span></li>
+            <li class="flex gap-2"><span class="font-mono font-bold">☐</span><span><strong>Verify funds inside the buyer’s bank:</strong> watch the teller print the cashier’s check or verify cash bills at the counter. Reject mailed checks, third-party escrow links, and overpayment offers.</span></li>
+            <li class="flex gap-2"><span class="font-mono font-bold">☐</span><span><strong>Match photo ID to stop title jumping:</strong> verify the buyer’s government ID matches the name entered on the title assignment and Bill of Sale—never leave the Buyer field blank.</span></li>
+          </ul>
+        </section>
+
+        <section class="space-y-2.5">
+          <h2 class="font-serif-legal text-lg font-bold text-[#0F2537] border-b border-[#E5DFD3] pb-1">
+            Phase 2: Signing, Notary &amp; Exact Handover
+          </h2>
+          <ul class="space-y-2 text-[#334155]">
+            <li class="flex gap-2"><span class="font-mono font-bold">☐</span><span><strong>Check "AND" vs "OR" co-owners:</strong> if the title reads "Owner A AND Owner B", both co-sellers must sign both the title and Bill of Sale.</span></li>
+            <li class="flex gap-2"><span class="font-mono font-bold">☐</span><span><strong>Do NOT pre-sign in notary states:</strong> Louisiana, Maryland (below book), Montana, Nebraska, Ohio, West Virginia (and titles in NC/OK/PA/WY) require signing in front of a Notary Public.</span></li>
+            <li class="flex gap-2"><span class="font-mono font-bold">☐</span><span><strong>Complete 49 CFR § 580 Odometer box:</strong> mandatory for every Model Year 2011 and newer vehicle until 2031 (no tenths).</span></li>
+            <li class="flex gap-2"><span class="font-mono font-bold">☐</span><span><strong>Sign Dual Copies with exact time:</strong> both parties keep an identical signed Bill of Sale showing written-out dollar price, AS-IS clause, and exact minute keys changed hands.</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="space-y-2.5">
+        <h2 class="font-serif-legal text-lg font-bold text-[#0F2537] border-b border-[#E5DFD3] pb-1">
+          Phase 3: First 24 Hours After Handing Over Keys (Seller Liability Shield)
+        </h2>
+        <div class="overflow-x-auto rounded-xl border border-[#E5DFD3]">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-[#0F2537] text-white">
+              <tr>
+                <th class="p-2.5">Action</th>
+                <th class="p-2.5">Rule &amp; Risk If Skipped</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E5DFD3]">
+              <tr><td class="p-2.5 font-bold">1. Photograph Signed Title</td><td class="p-2.5 text-[#334155]">Take clear front-and-back photos before handing it to the buyer (proves date/odometer if buyer delays titling).</td></tr>
+              <tr><td class="p-2.5 font-bold">2. Remove License Plates</td><td class="p-2.5 text-[#334155]">Mandatory in 44 of 50 states (plates stay with car only in CA, MN, OR, AK, HI, DE). Leaving plates on invites toll &amp; impound bills.</td></tr>
+              <tr><td class="p-2.5 font-bold">3. File DMV Release of Liability</td><td class="p-2.5 text-[#334155]">File online same day (e.g., CA REG 138 within 5 days, TX VTR-346, FL HSMV 82050, WA Report of Sale) BEFORE dropping insurance.</td></tr>
+              <tr><td class="p-2.5 font-bold">4. Remove Toll Transponder</td><td class="p-2.5 text-[#334155]">Peel off E-ZPass / SunPass / FasTrak / TxTag and delete the plate from your online toll account immediately.</td></tr>
+              <tr><td class="p-2.5 font-bold">5. Buyer Title Window</td><td class="p-2.5 text-[#334155]">Title &amp; pay tax before state deadline (7 days in GA/MA/MS, 10 days in CA/MN/NJ, 15 days in AZ/MI/WA, 30 days in TX/FL/NY/OH).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="pt-2 border-t border-[#E5DFD3] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#4B5E6F]">
+        <span>Free printable resource from <strong>ClearBillOfSale.com</strong> — 100% browser-local 50-state Bill of Sale PDF software.</span>
+        <span class="no-print"><a href="/states/" class="font-bold text-[#B45309] underline">Look up your exact state DMV form →</a></span>
+      </div>
+    </div>
+
+    <!-- Shareable 2026 Quick-Fact Reference Strip (Pinterest / Reddit / Community Bookmark Magnet) -->
+    <section class="no-print grid sm:grid-cols-3 gap-4 text-xs">
+      <div class="rounded-2xl border border-amber-300 bg-amber-50/70 p-4 space-y-1.5">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-amber-900">2026 Notary Rule</p>
+        <p class="font-serif-legal text-lg font-bold text-[#0F2537]">6 Mandatory-Notary States</p>
+        <p class="text-[#334155] leading-relaxed">
+          <strong>LA</strong> (Notary + 2 Witnesses), <strong>MD</strong> (below book), <strong>MT</strong>, <strong>NE</strong>, <strong>OH</strong>, <strong>WV</strong>. Never pre-sign at home.
+        </p>
+        <a href="/guides/does-a-bill-of-sale-need-to-be-notarized/" class="inline-block font-bold text-[#B45309] underline pt-1">Full 50-state notary table →</a>
+      </div>
+      <div class="rounded-2xl border border-emerald-300 bg-emerald-50/60 p-4 space-y-1.5">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-900">2026 Sales Tax Rule</p>
+        <p class="font-serif-legal text-lg font-bold text-[#0F2537]">0% Private-Sale Tax States</p>
+        <p class="text-[#334155] leading-relaxed">
+          <strong>AZ, NV, OR, MT, NH, AK</strong> charge 0% state sales tax on private car purchases; <strong>SC</strong> caps tax at $500; <strong>AR</strong> exempts cars under $4,000.
+        </p>
+        <a href="/calculators/vehicle-sales-tax-calculator/" class="inline-block font-bold text-emerald-800 underline pt-1">Estimate your state tax →</a>
+      </div>
+      <div class="rounded-2xl border border-[#D6CFC2] bg-white p-4 space-y-1.5">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">2026 License Plate Rule</p>
+        <p class="font-serif-legal text-lg font-bold text-[#0F2537]">44 States: Remove Plates</p>
+        <p class="text-[#334155] leading-relaxed">
+          Standard plates stay with the car ONLY in <strong>CA, MN, OR, AK, HI, DE</strong>. In all other 44 states + D.C., sellers must pull their plates before handing over keys.
+        </p>
+        <a href="/states/" class="inline-block font-bold text-[#0F2537] underline pt-1">Check your state plate rule →</a>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section class="no-print space-y-3 pt-2">
+      <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">Closing-Day FAQs</h2>
+      {faqs.map((f) => (
+        <details class="rounded-xl border border-[#E5DFD3] bg-white p-4">
+          <summary class="cursor-pointer font-bold text-sm text-[#0F2537]">{f.q}</summary>
+          <p class="mt-2 text-sm text-[#4B5E6F] leading-relaxed">{f.a}</p>
+        </details>
+      ))}
+    </section>
+  </article>
+
+  <script>
+    document.getElementById('btn-print-checklist')?.addEventListener('click', () => window.print());
+  </script>
+</BaseLayout>

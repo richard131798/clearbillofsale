@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+
+const faqs = [
+  {
+    q: 'How does the offline 17-digit VIN check-digit validator catch title typos?',
+    a: 'Under ISO-3779 and 49 CFR § 565, Position 9 of every post-1981 North American 17-character VIN is a weighted modulo-11 check digit calculated from the other 16 characters. Our validator recalculates that checksum locally in your browser in under 5 milliseconds, catching transposed digits and illegal I, O, or Q characters before you sign the Bill of Sale or title assignment.',
+  },
+  {
+    q: 'Which U.S. states charge 0% sales tax on private-party car sales in 2026?',
+    a: 'Seven states exempt standard private-party vehicle sales from state sales tax in 2026: Alaska, Arizona, Hawaii, Montana, New Hampshire, Nevada, and Oregon. Delaware charges 0% sales tax but collects a 4.25% DMV document fee on transfer, while South Carolina caps state vehicle sales tax at $500 and Arkansas exempts private vehicle sales under $4,000.',
+  },
+  {
+    q: 'Do these calculators log or transmit my VIN, sale price, or buyer details?',
+    a: 'No. Every calculation runs 100% locally in browser JavaScript with zero server uploads, zero account signups, and zero database storage. You can also click "Prefill in Builder" to pass a verified VIN directly into the 50-State Bill of Sale PDF Builder on your own device.',
+  },
+  {
+    q: 'Can I embed the VIN validator or 50-state car tax calculator on my own site?',
+    a: 'Yes. Append ?embed=1 to either calculator URL or copy the iframe snippet at the bottom of the tool page. Both widgets load cleanly inside auto blogs, state DMV checklists, and car-club forums with no tracking cookies or subscription fees.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'VIN & Tax Calculators', item: `${SITE.url}/calculators/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Private Car Sale Calculators — VIN Validator & 50-State Tax Estimator',
+    description: 'Browser-local ISO-3779 17-digit VIN check-digit validator, 50-state private vehicle sales tax estimator, and closing-day DMV checklist.',
+    url: `${SITE.url}/calculators/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Private Car Sale Calculators — VIN & Tax Tools | ClearBillOfSale"
+  description="Free browser-local tools for private vehicle buyers and sellers: ISO-3779 17-digit VIN validator, 50-state car sales tax estimator, and closing checklist."
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 py-10 space-y-8">
+    <nav aria-label="Breadcrumb" class="text-xs text-[#4B5E6F] flex items-center gap-1.5">
+      <a href="/" class="hover:text-[#0F2537] underline">Home</a>
+      <span>/</span>
+      <span class="font-semibold text-[#0F2537]">VIN &amp; Tax Calculators</span>
+    </nav>
+
+    <div class="max-w-3xl space-y-2">
+      <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Free Private-Party Auto Utilities</p>
+      <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold text-[#0F2537]">
+        VIN Check-Digit Validator, 50-State Tax Estimator &amp; Closing Checklist
+      </h1>
+      <p class="text-sm text-[#4B5E6F]">
+        Every tool runs 100% locally in your browser with zero login or VIN logging. Verify a 17-character dashboard VIN, check 2026 state sales tax caps and 7–60 day DMV transfer windows, or embed our free calculators using the built-in <code>&lt;iframe&gt;</code> snippet.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5">
+      <a href="/calculators/vin-check-digit-decoder/" class="legal-card rounded-2xl p-5 space-y-2.5 group block">
+        <span class="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">ISO-3779 Offline Math</span>
+        <h2 class="font-serif-legal text-xl font-bold text-[#0F2537] group-hover:text-[#B45309]">
+          17-Digit VIN Check-Digit Validator
+        </h2>
+        <p class="text-xs text-[#4B5E6F] leading-relaxed">
+          Verify Position-9 checksum, decode Model Year &amp; Manufacturer WMI, check 49 CFR § 580 odometer rules, and jump straight into the Builder with your VIN prefilled.
+        </p>
+        <span class="inline-block text-xs font-bold text-[#B45309]">Open VIN Validator →</span>
+      </a>
+
+      <a href="/calculators/vehicle-sales-tax-calculator/" class="legal-card rounded-2xl p-5 space-y-2.5 group block">
+        <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">50 States + D.C.</span>
+        <h2 class="font-serif-legal text-xl font-bold text-[#0F2537] group-hover:text-[#B45309]">
+          50-State Vehicle Sales Tax Calculator
+        </h2>
+        <p class="text-xs text-[#4B5E6F] leading-relaxed">
+          Estimate private-party state auto tax including 0% states (AZ, NV, OR, MT, NH), South Carolina’s $500 cap, Arkansas’s &lt;$4,000 exemption, and transfer deadlines.
+        </p>
+        <span class="inline-block text-xs font-bold text-[#B45309]">Open Tax Calculator →</span>
+      </a>
+
+      <a href="/checklist/" class="legal-card rounded-2xl p-5 space-y-2.5 group block">
+        <span class="inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-[#0F2537]">1-Page Printable</span>
+        <h2 class="font-serif-legal text-xl font-bold text-[#0F2537] group-hover:text-[#B45309]">
+          Closing-Day Fraud &amp; DMV Checklist
+        </h2>
+        <p class="text-xs text-[#4B5E6F] leading-relaxed">
+          Print one crisp sheet to bring to the bank lobby: cashier’s check verification, title AND/OR signatures, plate removal, and same-day Release of Liability.
+        </p>
+        <span class="inline-block text-xs font-bold text-[#B45309]">Open Printable Checklist →</span>
+      </a>
+    </div>
+
+    <div class="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-4">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">Quick Reference: Which Check to Run Before Signing (2026)</h2>
+      <div class="overflow-x-auto rounded-xl border border-[#E5DFD3]">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="bg-[#0F2537] text-white">
+            <tr>
+              <th class="p-2.5">Closing Step</th>
+              <th class="p-2.5">Tool to Use</th>
+              <th class="p-2.5">Key Threshold / Rule (2026)</th>
+              <th class="p-2.5">Avg. Time</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E5DFD3]">
+            <tr><td class="p-2.5 font-bold">Verify Dashboard &amp; Title VIN</td><td class="p-2.5">VIN Check-Digit Validator</td><td class="p-2.5">17 chars, never I / O / Q; Position 9 checksum catches 99%+ of typos</td><td class="p-2.5">15 sec</td></tr>
+            <tr><td class="p-2.5 font-bold">Check Odometer Requirement</td><td class="p-2.5">VIN Decoder (Position 10)</td><td class="p-2.5">Model Year 2011+ requires 49 CFR § 580 disclosure for 20 years (until 2031)</td><td class="p-2.5">10 sec</td></tr>
+            <tr><td class="p-2.5 font-bold">Budget DMV Tax &amp; Deadline</td><td class="p-2.5">Sales Tax Calculator</td><td class="p-2.5">0% in AZ/NV/OR/MT/NH; $500 max in SC; 7–60 days transfer windows</td><td class="p-2.5">30 sec</td></tr>
+            <tr><td class="p-2.5 font-bold">Confirm Notary &amp; Plate Rules</td><td class="p-2.5"><a href="/states/" class="text-[#0F2537] font-bold underline">50-State DMV Directory</a></td><td class="p-2.5">6 notary states (LA, MD, MT, NE, OH, WV); seller pulls plates in 44 states</td><td class="p-2.5">1 min</td></tr>
+            <tr><td class="p-2.5 font-bold">Generate Signed Paperwork</td><td class="p-2.5"><a href="/builder/" class="text-[#B45309] font-bold underline">3-in-1 Bill of Sale Builder →</a></td><td class="p-2.5">Buyer + Seller Dual Copy, Written Amount, Notary Block &amp; DMV Sheet ($14.90 once)</td><td class="p-2.5">3 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="space-y-2 pt-1">
+        <h3 class="text-sm font-bold text-[#0F2537]">4-Point Pre-Closing Verification Checklist</h3>
+        <ul class="list-disc pl-5 text-xs text-[#4B5E6F] space-y-1.5">
+          <li><strong>Match all three VIN plates:</strong> Confirm the 17-character windshield plate, driver-door jamb sticker, and paper Certificate of Title match character-for-character before counting cash.</li>
+          <li><strong>Verify odometer exemption cutoff:</strong> Under federal 49 CFR § 580.17, any 2011 or newer model year vehicle requires an exact signed odometer reading (do not round down to the nearest thousand).</li>
+          <li><strong>Check state tax base &amp; book value:</strong> Several states (such as Texas SPV and Massachusetts NADA rules) tax private sales on presumptive book value rather than a lowbill price unless accompanied by a certified appraisal.</li>
+          <li><strong>Print clean closing paperwork:</strong> All calculators run offline with zero VIN logging—when ready, <a href="/builder/" class="font-bold text-[#B45309] underline">launch the 50-State Bill of Sale PDF Builder →</a> to generate matched Buyer and Seller copies.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-4">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">Frequently Asked Questions</h2>
+      <div class="divide-y divide-[#EFEAE0]">
+        {faqs.map((f) => (
+          <div class="py-3 first:pt-0 last:pb-0 space-y-1">
+            <h3 class="text-sm font-bold text-[#0F2537]">{f.q}</h3>
+            <p class="text-xs text-[#4B5E6F] leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

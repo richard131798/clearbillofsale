@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 1, 2026';
+---
+
+<BaseLayout
+  title={`Terms of Service | ${SITE.name}`}
+  description={`Terms of Service for ${SITE.name}: bill of sale license, 14-day refunds, conduct, DMV disclaimer, and limitation of liability.`}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed text-[#334155]">
+    <header class="border-b border-[#E5DFD3] pb-6 space-y-2">
+      <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Legal Agreement</p>
+      <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold text-[#0F2537]">Terms of Service</h1>
+      <p class="text-xs text-[#4B5E6F]">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">1. Acceptance of Terms</h2>
+      <p>
+        By accessing or using {SITE.name} (<strong>{SITE.domain}</strong>) or purchasing {SITE.productName}, you agree to be bound by these Terms of Service and our{' '}
+        <a href="/privacy/" class="font-bold text-[#B45309] underline">Privacy Policy</a> and{' '}
+        <a href="/refund/" class="font-bold text-[#B45309] underline">Refund Policy</a>. If you do not agree with any part of these terms, you must discontinue use of the site immediately.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">2. Service Description &amp; License Grant</h2>
+      <p>
+        {SITE.name} provides browser-based 50-state vehicle, boat, trailer, equipment, and personal-property Bill of Sale PDF formatting tools, offline ISO-3779 VIN checksum helpers, 49 CFR odometer disclosure layouts, and educational DMV checklists. Free watermarked draft exports and clean sample demos are available prior to purchase.
+      </p>
+      <p>
+        A one-time {SITE.priceDisplay} purchase of {SITE.productName} grants you a personal, non-exclusive, non-transferable license to generate, edit, print, and execute clean dual-copy Bill of Sale PDFs for your own private transactions. You may not resell, sublicense, redistribute, or package {SITE.name} blank templates, state compliance summaries, or layout code as standalone digital templates or competing document software.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">3. Pricing, Payment &amp; Digital Delivery</h2>
+      <p>
+        All paid passes on {SITE.name} are billed as a single one-time payment of {SITE.priceDisplay} in USD (plus any applicable sales tax/VAT calculated by our payment processor at checkout). There are no recurring subscriptions or automatic renewal charges. Upon successful payment, your clean PDF export unlock code is activated in your browser and delivered to your checkout email address.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">4. Refund &amp; Cancellation Mechanism</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>14-Day Refund Window:</strong> If your private sale falls through, you experience a printing issue, or your digital purchase does not meet your needs, you may request a full refund within <strong>14 calendar days</strong> of your purchase date.
+        </li>
+        <li>
+          <strong>How to Request a Refund:</strong> Email{' '}
+          <a href={`mailto:${SITE.email}`} class="font-bold text-[#B45309] underline">{SITE.email}</a> with the subject line <em>"Refund Request"</em> along with your order ID or the email address used at checkout.
+        </li>
+        <li>
+          <strong>Processing Timeline &amp; Access Revocation:</strong> Approved refunds are issued within <strong>3–5 business days</strong> back to your original payment method (bank posting times vary by issuer). Once refunded, the associated unlock code is deactivated.
+        </li>
+        <li>
+          <strong>Cancellation Mechanism:</strong> Because {SITE.name} uses one-time purchases rather than recurring subscriptions, you will never be billed again automatically and do not need to cancel a recurring plan. You may stop using the service at any time, clear your local browser drafts, or email{' '}
+          <a href={`mailto:${SITE.email}`} class="font-bold text-[#B45309] underline">{SITE.email}</a> to request deactivation of your unlock code and deletion of associated support records. See our full{' '}
+          <a href="/refund/" class="font-bold text-[#B45309] underline">Refund Policy</a> for details.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">5. User Conduct, Breach &amp; Account / Access Handling</h2>
+      <p>You agree not to use {SITE.name} to:</p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li>Create falsified bills of sale, altered odometer disclosures, fraudulent VIN/title records, or tax-evasion documents.</li>
+        <li>Scrape, reverse-engineer, bypass paywall/unlock mechanisms, or launch automated abusive traffic against our infrastructure.</li>
+        <li>Share, publicly post, or resell single-buyer unlock codes, or initiate fraudulent payment disputes/chargebacks after receiving valid digital goods.</li>
+      </ul>
+      <p>
+        <strong>Enforcement &amp; Handling of Breaches:</strong> If we detect a violation of these Terms, suspected payment fraud, or abuse of unlock codes, {SITE.name} reserves the right to: (a) issue a written notice requiring cure; (b) immediately suspend or permanently revoke the affected unlock code and restrict access to export endpoints; and (c) decline refund eligibility in cases of confirmed fraud, unauthorized redistribution, or chargeback abuse. If you believe an access restriction was applied in error, you may appeal within 14 days by contacting{' '}
+        <a href={`mailto:${SITE.email}`} class="font-bold text-[#B45309] underline">{SITE.email}</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">6. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+      <p>
+        <strong>No Legal, Tax, or DMV/Title-Agency Advice:</strong> {SITE.name} provides self-help document formatting software and educational DMV reference guides—not legal, tax, notary, or title-agency advice, and no attorney-client relationship is formed. State DMV forms, mandatory state-issued bill-of-sale templates, notary requirements, emissions/smog rules, lien releases, and sales tax surtaxes change periodically. Both buyer and seller remain solely responsible for verifying Certificate of Title accuracy, VIN/odometer readings, notary execution, and current state DMV closing requirements prior to transferring ownership.
+      </p>
+      <p>
+        <strong>"AS IS" Disclaimer:</strong> To the fullest extent permitted by law, {SITE.name} and all templates, calculators, and PDF exports are provided on an <strong>"AS IS" and "AS AVAILABLE"</strong> basis without warranties of any kind, whether express, implied, or statutory, including implied warranties of merchantability, fitness for a particular purpose, non-infringement, or uninterrupted availability.
+      </p>
+      <p>
+        <strong>Limitation of Liability:</strong> To the maximum extent permitted by applicable law, in no event shall {SITE.name}, its operators, or its service providers be liable for any indirect, incidental, special, consequential, or punitive damages—including DMV rejection fees, title-transfer delays, undisclosed vehicle liens, buyer/seller disputes, tax penalties, or lost profits—arising out of or related to your use of the service. In all cases, our total aggregate liability for any claim arising under these Terms shall not exceed the total amount you actually paid to {SITE.name} in the <strong>twelve (12) months</strong> immediately preceding the event giving rise to the claim (or {SITE.priceDisplay}, whichever is greater).
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">7. Intellectual Property, Updates &amp; Contact</h2>
+      <p>
+        All website software, layout code, original documentation, and branding remain the intellectual property of {SITE.name}. You retain full ownership of the buyer/seller details, vehicle/property descriptions, and sale terms entered into the builder.
+      </p>
+      <p>
+        We may update these Terms from time to time to reflect operational, legal, or payment-processing updates; the latest version will always be posted on this page with an updated effective date. These Terms are governed by applicable commercial law without regard to conflict-of-law principles. For any questions, legal notices, or contract inquiries, contact{' '}
+        <a href={`mailto:${SITE.email}`} class="font-bold text-[#B45309] underline">{SITE.email}</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

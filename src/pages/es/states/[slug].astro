@@ -1,0 +1,234 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE } from '../../../config/site';
+import { TOP_ES_STATES, type StateRule } from '../../../data/states';
+
+export function getStaticPaths() {
+  return TOP_ES_STATES.map((state) => ({
+    params: { slug: state.slug },
+    props: { state },
+  }));
+}
+
+interface Props {
+  state: StateRule;
+}
+
+const { state } = Astro.props;
+const esState = state.esName || state.name;
+const otherEsStates = TOP_ES_STATES.filter((s) => s.code !== state.code).slice(0, 5);
+
+const faqs = [
+  {
+    q: `¿Necesito notario público para un Contrato de Compraventa en ${esState} en 2026?`,
+    a: state.notaryRequired
+      ? `Sí. En ${esState} la notarización es obligatoria o requerida para validar precios por debajo del valor de libro (${state.dmvFormNumber}). No firmes el documento en casa: ambas partes deben firmar en persona frente a un Notario Público.`
+      : `Para ventas privadas estándar de autos en ${esState}, el notario no es obligatorio, aunque resulta muy recomendable para pagos en efectivo mayores a $10,000, regalos familiares ($0) o ventas a plazos. Puedes activar el bloque de Notario con un clic en nuestro generador.`,
+  },
+  {
+    q: `¿Quién se queda con las placas al vender un auto particular en ${esState}?`,
+    a: state.plateRule === 'vehicle'
+      ? `En ${esState}, las placas estándar generalmente permanecen con el vehículo (salvo placas personalizadas o especiales). Aun así, el vendedor debe presentar de inmediato su aviso de venta (${state.sellerNoticeForm}) antes de cancelar el seguro.`
+      : `En ${esState}, el vendedor DEBE retirar sus placas metálicas antes de entregar las llaves al comprador. Nunca dejes tus placas puestas para evitar multas de peaje, cámaras o corralón a tu nombre.`,
+  },
+  {
+    q: `¿Cuántos días tiene el comprador para cambiar el título en ${esState}?`,
+    a: `El comprador dispone de ${state.transferDays} días calendario a partir de la fecha de compra para acudir a ${state.dmvAgency} con el Título firmado y el Bill of Sale, y pagar el impuesto vehicular estimado (${state.salesTaxRange}).`,
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Español', item: `${SITE.url}/es/` },
+      { '@type': 'ListItem', position: 3, name: `Bill of Sale ${esState}`, item: `${SITE.url}/es/states/${state.slug}/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang="es"
+  title={`Contrato de Compraventa en ${esState} PDF (${state.code} DMV)`}
+  description={`Crea tu Contrato de Compraventa (Bill of Sale) para ${esState} (${state.dmvFormNumber}) en PDF con cláusula AS-IS, odómetro federal y copia doble. Pago único ${SITE.priceDisplay}.`}
+  hreflangs={[
+    { lang: 'es', href: `${SITE.url}/es/states/${state.slug}/` },
+    { lang: 'en', href: `${SITE.url}/states/${state.slug}/` },
+    { lang: 'x-default', href: `${SITE.url}/states/${state.slug}/` },
+  ]}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-8">
+    <nav class="text-xs text-[#4B5E6F] flex items-center gap-1.5">
+      <a href="/es/" class="hover:text-[#0F2537]">Español</a>
+      <span>/</span>
+      <span class="font-semibold text-[#0F2537]">{esState} ({state.code})</span>
+    </nav>
+
+    <header class="rounded-2xl bg-[#0F2537] text-white p-6 sm:p-8 border-b-4 border-[#B45309] space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded bg-[#B45309] px-2.5 py-0.5 text-xs font-bold">{state.code} · DMV 2026</span>
+        <span class={`rounded-full px-2.5 py-0.5 text-xs font-bold ${state.notaryRequired ? 'bg-amber-300 text-[#0F2537]' : 'bg-white/15 text-slate-200'}`}>
+          {state.notaryRequired ? '⚠ Requiere Notario Público' : 'Notario Opcional'}
+        </span>
+      </div>
+      <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold">
+        Contrato de Compraventa de Auto en {esState} (Bill of Sale PDF)
+      </h1>
+      <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+        Prepara tu documento de compraventa privada para <strong>{state.dmvAgency}</strong> ({state.dmvFormNumber}) en español o inglés oficial, con validación de VIN de 17 dígitos, monto en letras anti-alteración, declaración federal de odómetro y copia doble para comprador y vendedor.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href={`/builder/?state=${state.code}&lang=es`} class="rounded-xl bg-[#B45309] hover:bg-[#D97706] px-5 py-3 text-sm font-bold text-white shadow">
+          Crear PDF de {esState} en Español →
+        </a>
+        <a href={`/builder/?state=${state.code}&lang=en`} class="rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-3 text-sm font-semibold text-white">
+          Crear en Inglés (Para el DMV)
+        </a>
+        <a href={`/builder/?state=${state.code}&lang=es&blank=1`} class="rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-3 text-xs sm:text-sm font-semibold text-white">
+          Imprimir En Blanco
+        </a>
+      </div>
+    </header>
+
+    <div class="grid sm:grid-cols-4 gap-3.5 text-xs">
+      <div class="legal-card rounded-xl p-4">
+        <p class="font-bold uppercase text-[#B45309] text-[10px]">Formulario Estatal</p>
+        <p class="font-bold text-sm text-[#0F2537] mt-1">{state.dmvFormNumber}</p>
+        <p class="text-[#4B5E6F] mt-0.5">{state.dmvAgency}</p>
+      </div>
+      <div class="legal-card rounded-xl p-4">
+        <p class="font-bold uppercase text-[#B45309] text-[10px]">Plazo del Comprador</p>
+        <p class="font-bold text-sm text-[#0F2537] mt-1">{state.transferDays} días</p>
+        <p class="text-[#4B5E6F] mt-0.5">Para transferir el título</p>
+      </div>
+      <div class="legal-card rounded-xl p-4">
+        <p class="font-bold uppercase text-[#B45309] text-[10px]">Impuesto Estimado</p>
+        <p class="font-bold text-sm text-[#0F2537] mt-1">{state.salesTaxRange}</p>
+      </div>
+      <div class="legal-card rounded-xl p-4">
+        <p class="font-bold uppercase text-[#B45309] text-[10px]">Placas / Matrícula</p>
+        <p class="font-bold text-sm text-[#0F2537] mt-1">{state.plateRule === 'vehicle' ? 'Se quedan en el auto' : 'El vendedor las retira'}</p>
+      </div>
+    </div>
+
+    <!-- Tabla Oficial de Requisitos en Español -->
+    <section class="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-4">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">Requisitos del DMV en {esState} ({state.code}) — Resumen 2026</h2>
+      <div class="overflow-x-auto rounded-xl border border-[#E5DFD3]">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead class="bg-[#0F2537] text-white">
+            <tr>
+              <th class="p-3 font-semibold">Requisito</th>
+              <th class="p-3 font-semibold">Regla Vigente en {esState}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E5DFD3]">
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Agencia Estatal</td><td class="p-3 text-[#334155]">{state.dmvAgency}</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Referencia Oficial</td><td class="p-3 font-mono text-[#0F2537]">{state.dmvFormNumber}</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Notario Público</td><td class="p-3 text-[#334155]">{state.notaryRequired ? 'Obligatorio o condicional — firmar únicamente frente al notario' : 'Opcional para ventas privadas estándar'}</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Impuesto de Venta / Uso</td><td class="p-3 text-[#334155]">{state.salesTaxRange}</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Odómetro Federal</td><td class="p-3 text-[#334155]">Obligatorio en autos modelo 2011 y posteriores (regla de 20 años, 49 CFR § 580)</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Aviso de Venta (Vendedor)</td><td class="p-3 text-[#334155]">{state.sellerNoticeForm}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="space-y-2 pt-2">
+        <h3 class="font-serif-legal text-lg font-bold text-[#0F2537]">5 Pasos Seguros al Cerrar la Venta en {esState}</h3>
+        <ol class="list-decimal pl-5 text-xs sm:text-sm text-[#4B5E6F] space-y-1.5 leading-relaxed">
+          <li><strong>Verifica el VIN de 17 dígitos en 3 lugares:</strong> compara el tablero, el marco de la puerta y el Certificado de Título usando nuestro <a href="/calculators/vin-check-digit-decoder/" class="text-[#B45309] font-semibold underline">Validador de VIN ISO-3779</a>.</li>
+          <li><strong>Confirma el pago dentro del banco:</strong> acompaña al comprador a su sucursal para ver al cajero emitir el cheque de caja (cashier’s check) o depositar el efectivo.</li>
+          <li><strong>Firma dos copias idénticas con hora exacta:</strong> genera tu <a href={`/builder/?state=${state.code}&lang=es`} class="text-[#B45309] font-semibold underline">Bill of Sale de {esState}</a> con Copia del Comprador y Copia del Vendedor (puedes imprimir la versión en inglés con un clic para entregarla en ventanilla).</li>
+          <li><strong>Revisa si hay dos dueños en el título:</strong> si el título dice "AND" entre dos nombres, ambos vendedores deben firmar el título y el contrato.</li>
+          <li><strong>Presenta el aviso al DMV antes de cancelar tu seguro:</strong> completa <code>{state.sellerNoticeForm}</code> y {state.plateRule === 'vehicle' ? 'confirma el traspaso de placas estándar' : 'retira tus placas metálicas'} el mismo día.</li>
+        </ol>
+      </div>
+
+      <p class="text-xs pt-2 border-t border-[#EFEAE0] flex flex-wrap items-center justify-between gap-2">
+        <a href={state.dmvOfficialUrl} target="_blank" rel="noopener noreferrer" class="font-bold text-[#0F2537] underline">Portal oficial de {state.dmvAgency} ↗</a>
+        <a href={`/states/${state.slug}/`} class="font-bold text-[#B45309] hover:underline">Ver guía completa en inglés para {state.name} →</a>
+      </p>
+    </section>
+
+    <!-- FAQs en Español -->
+    <section class="space-y-3">
+      <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">Preguntas Frecuentes en {esState}</h2>
+      {faqs.map((f) => (
+        <details class="rounded-xl border border-[#E5DFD3] bg-white p-4">
+          <summary class="cursor-pointer font-bold text-sm text-[#0F2537]">{f.q}</summary>
+          <p class="mt-2 text-sm text-[#4B5E6F] leading-relaxed">{f.a}</p>
+        </details>
+      ))}
+    </section>
+
+    <!-- Otros Estados en Español -->
+    <section class="pt-4 border-t border-[#E5DFD3] space-y-2.5">
+      <p class="text-xs font-bold uppercase tracking-wider text-[#4B5E6F]">Otros Estados en Español</p>
+      <div class="flex flex-wrap gap-2">
+        {otherEsStates.map((os) => (
+          <a href={`/es/states/${os.slug}/`} class="rounded-lg border border-[#E5DFD3] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F2537] hover:border-[#B45309]">
+            {os.esName || os.name} ({os.code}) →
+          </a>
+        ))}
+        <a href="/es/" class="rounded-lg bg-[#0F2537] px-3 py-1.5 text-xs font-semibold text-white">Ver los 14 Estados →</a>
+      </div>
+    </section>
+  </article>
+
+  <!-- Copy-Intent Floating Conversion Toast (converts users copying state DMV form numbers) -->
+  <div
+    id="cbs-es-copy-toast"
+    role="status"
+    aria-live="polite"
+    class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg rounded-2xl border-2 border-[#B45309] bg-[#0F2537] text-white px-4 py-3.5 shadow-2xl flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
+  >
+    <div class="text-xs leading-snug">
+      <p class="font-bold text-amber-300">¿Preparando {state.dmvFormNumber} en {esState}?</p>
+      <p class="text-slate-200 mt-0.5">Genera el PDF 3-en-1 listo para imprimir en español o inglés (100% privado, sin suscripción).</p>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <a
+        href={`/builder/?state=${state.code}&lang=es`}
+        class="rounded-xl bg-[#B45309] hover:bg-[#D97706] px-3.5 py-2 text-xs font-bold text-white whitespace-nowrap"
+      >
+        Crear PDF →
+      </a>
+      <button
+        type="button"
+        id="cbs-es-copy-close"
+        aria-label="Cerrar"
+        class="rounded-lg px-2 py-1 text-xs text-slate-300 hover:text-white cursor-pointer"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var shown = false;
+      var toast = document.getElementById('cbs-es-copy-toast');
+      var closeBtn = document.getElementById('cbs-es-copy-close');
+      if (!toast) return;
+      if (closeBtn) closeBtn.addEventListener('click', function () { toast.classList.add('hidden'); });
+      document.addEventListener('copy', function () {
+        if (shown) return;
+        shown = true;
+        toast.classList.remove('hidden');
+      });
+    })();
+  </script>
+</BaseLayout>

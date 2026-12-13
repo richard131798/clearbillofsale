@@ -1,0 +1,304 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+
+interface HreflangItem {
+  lang: string;
+  href: string;
+}
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  noindex?: boolean;
+  ogImage?: string;
+  lang?: 'en' | 'es';
+  hreflangs?: HreflangItem[];
+  hideChrome?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = `${SITE.name} — ${SITE.tagline}`,
+  description = SITE.description,
+  canonical,
+  noindex = false,
+  ogImage = `${SITE.url}/og-cover.png`,
+  lang = 'en',
+  hreflangs = [],
+  hideChrome = false,
+  jsonLd,
+} = Astro.props;
+
+const safeDescription =
+  description.length > 158
+    ? description.slice(0, 155).replace(/\s+\S*$/, '').replace(/[,;:\-–—]+$/, '') + '…'
+    : description;
+
+const cleanPathname = Astro.url.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '') || '/';
+const canonicalUrl = canonical || new URL(cleanPathname, SITE.url).toString();
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={safeDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+    {hreflangs.map((item) => (
+      <link rel="alternate" hreflang={item.lang} href={item.href} />
+    ))}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={safeDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={safeDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+    ))}
+    <script is:inline>
+      (function () {
+        try {
+          var REF_MAP = {
+            d: 'blog:devto', h: 'blog:hashnode', w: 'blog:wordpress', m: 'blog:medium', r: 'blog:telegraph', c: 'blog:github_gist',
+            p: 'social:pinterest', f: 'social:facebook', t: 'social:tumblr', s: 'social:mastodon', g: 'social:gumroad', l: 'social:linkedin', u: 'social:bluesky', x: 'social:x',
+            y: 'video:youtube', k: 'video:tiktok', i: 'video:instagram', v: 'video:pinterest', b: 'backlink:dir',
+            'chatgpt.com': 'seo:chatgpt', chatgpt: 'seo:chatgpt', 'perplexity.ai': 'seo:perplexity', perplexity: 'seo:perplexity',
+            'claude.ai': 'seo:claude', claude: 'seo:claude', 'gemini.google.com': 'seo:gemini', gemini: 'seo:gemini',
+            'copilot.microsoft.com': 'seo:copilot', copilot: 'seo:copilot',
+            devto: 'blog:devto', hn: 'blog:hashnode', hashnode: 'blog:hashnode', wp: 'blog:wordpress', wordpress: 'blog:wordpress', md: 'blog:medium', medium: 'blog:medium', ss: 'blog:substack', substack: 'blog:substack', blog: 'blog:other',
+            pin: 'social:pinterest', fb: 'social:facebook', facebook: 'social:facebook', pinterest: 'social:pinterest', tb: 'social:tumblr', tumblr: 'social:tumblr', mstd: 'social:mastodon', mastodon: 'social:mastodon', tg: 'social:gumroad', telegram: 'social:telegram', gm: 'social:gumroad', gumroad: 'social:gumroad', li: 'social:linkedin', linkedin: 'social:linkedin', bsky: 'social:bluesky', bluesky: 'social:bluesky', xcom: 'social:x', twitter: 'social:x', social: 'social:other',
+            yt: 'video:youtube', youtube: 'video:youtube', tt: 'video:tiktok', tiktok: 'video:tiktok', ig: 'video:instagram', instagram: 'video:instagram', pinv: 'video:pinterest', video: 'video:other',
+            backlink: 'backlink:dir'
+          };
+          var u = new URL(location.href);
+          var rawRefParam = (u.searchParams.get('r') || u.searchParams.get('ref') || u.searchParams.get('utm_source') || '').toLowerCase().trim();
+          var extRef = '';
+          if (document.referrer) {
+            try {
+              var ru = new URL(document.referrer);
+              var rHost = ru.hostname.toLowerCase().replace(/^www\./, '');
+              var ownH = location.hostname.toLowerCase().replace(/^www\./, '');
+              if (rHost && rHost !== ownH && rHost !== 'localhost' && rHost !== '127.0.0.1') {
+                extRef = document.referrer.slice(0, 140);
+              }
+            } catch (e) {}
+          }
+          var attr = '';
+          if (rawRefParam) {
+            var mapped = REF_MAP[rawRefParam] || '';
+            var postTag = '';
+            if (!mapped) {
+              var m = rawRefParam.match(/^([a-z])(\d+)$/) || rawRefParam.match(/^([a-z0-9_.-]+?)(?:-([a-z0-9]+))?$/);
+              var baseKey = m ? m[1] : rawRefParam;
+              postTag = m && m[2] ? ('#' + m[2]) : '';
+              mapped = REF_MAP[baseKey] || ('social:' + baseKey.slice(0, 20));
+            }
+            attr = mapped + postTag + (extRef ? ('|' + extRef) : '');
+            try { localStorage.setItem('mf_attr', attr.slice(0, 195)); localStorage.setItem('mf_attr_exp', String(Date.now() + 14 * 86400000)); } catch (e) {}
+            try { sessionStorage.setItem('mf_attr', attr.slice(0, 195)); } catch (e) {}
+            u.searchParams.delete('r'); u.searchParams.delete('ref'); u.searchParams.delete('utm_source'); u.searchParams.delete('utm_medium'); u.searchParams.delete('utm_campaign');
+            history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + (u.hash || ''));
+          } else {
+            try { var exp = Number(localStorage.getItem('mf_attr_exp') || 0); if (exp && Date.now() < exp) attr = localStorage.getItem('mf_attr') || ''; } catch (e) {}
+            if (!attr) { try { attr = sessionStorage.getItem('mf_attr') || ''; } catch (e) {} }
+            if (!attr && extRef) {
+              try {
+                var rh = new URL(extRef).hostname.toLowerCase().replace(/^www\./, '');
+                if (/(google\.|bing\.com|duckduckgo\.com|yahoo\.com|yandex\.|baidu\.com|chatgpt\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|search\.brave\.com|ecosia\.org|kagi\.com)/.test(rh)) attr = 'seo:' + rh + '|落地:' + location.pathname;
+                else if (/(dev\.to|hashnode\.com|medium\.com|wordpress\.com|substack\.com)/.test(rh)) attr = 'blog:' + rh + '|' + extRef;
+                else if (/(youtube\.com|youtu\.be|tiktok\.com|instagram\.com)/.test(rh)) attr = 'video:' + rh + '|' + extRef;
+                else if (/(pinterest\.|tumblr\.com|mastodon|bsky\.app|t\.me|telegram|twitter\.com|x\.com|reddit\.com|quora\.com|facebook\.com|linkedin\.com|gumroad\.com)/.test(rh)) attr = 'social:' + rh + '|' + extRef;
+                else attr = 'backlink:' + rh + '|' + extRef;
+                try { localStorage.setItem('mf_attr', attr.slice(0, 195)); localStorage.setItem('mf_attr_exp', String(Date.now() + 14 * 86400000)); } catch (e) {}
+                try { sessionStorage.setItem('mf_attr', attr.slice(0, 195)); } catch (e) {}
+              } catch (e) {}
+            }
+          }
+          window.__mfAttr = attr;
+          var isAdm = false;
+          try { isAdm = localStorage.getItem('mf_is_admin') === '1'; } catch (e) {}
+          window.__mfIsAdmin = isAdm;
+          var sid = '';
+          try {
+            sid = sessionStorage.getItem('mf_sid') || '';
+            if (!sid) { sid = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('mf_sid', sid); }
+          } catch (e) {}
+          window.__mfSid = sid;
+          if (window.fetch) {
+            var origFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+              try {
+                var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+                if (urlStr.indexOf('/api/track') !== -1) {
+                  if (isAdm) {
+                    return Promise.resolve(new Response('{"ok":true,"skipped":"admin"}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                  }
+                  if (init && typeof init.body === 'string') {
+                    var obj = JSON.parse(init.body);
+                    var changed = false;
+                    if (!obj.referrer && attr) { obj.referrer = attr; changed = true; }
+                    if (!obj.sid && sid) { obj.sid = sid; changed = true; }
+                    if (changed) init = Object.assign({}, init, { body: JSON.stringify(obj) });
+                  }
+                } else if ((urlStr.indexOf('/api/unlock') !== -1 || urlStr.indexOf('/api/submit') !== -1) && init && typeof init.body === 'string') {
+                  var uObj = JSON.parse(init.body);
+                  var uChanged = false;
+                  if (!uObj.referrer && attr) { uObj.referrer = attr; uChanged = true; }
+                  if (!uObj.sid && sid) { uObj.sid = sid; uChanged = true; }
+                  if (uChanged) init = Object.assign({}, init, { body: JSON.stringify(uObj) });
+                }
+              } catch (e) {}
+              return origFetch(input, init);
+            };
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen bg-[#FAF8F4] text-[#0F2537] antialiased flex flex-col">
+    {!hideChrome && (
+      <header class="sticky top-0 z-40 border-b border-[#E5DFD3] bg-[#FAF8F4]/95 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 px-3.5 py-3 sm:px-6">
+          <a href={lang === 'es' ? '/es/' : '/'} class="flex items-center gap-2 sm:gap-2.5 group shrink-0 min-w-0">
+            <img src="/favicon.svg" alt="ClearBillOfSale seal" width="30" height="30" class="h-7 w-7 sm:h-8 sm:w-8 shrink-0 rounded-lg shadow-xs" />
+            <span class="font-serif-legal text-base sm:text-lg font-bold tracking-tight text-[#0F2537] group-hover:text-[#B45309] truncate">
+              {SITE.name}
+            </span>
+          </a>
+          <nav aria-label="Primary" class="flex items-center gap-2 sm:gap-4 text-sm font-medium text-[#4B5E6F] shrink-0">
+            <a href="/states/" class="hidden lg:inline hover:text-[#0F2537]">50 States</a>
+            <a href="/types/" class="hidden lg:inline hover:text-[#0F2537]">Sale Types</a>
+            <a href="/calculators/" class="hidden md:inline hover:text-[#0F2537]">VIN &amp; Tax Tools</a>
+            <a href="/checklist/" class="hidden lg:inline hover:text-[#0F2537]">Checklist</a>
+            <a href="/guides/" class="hidden sm:inline hover:text-[#0F2537]">Guides</a>
+            <a href="/es/" class="hidden sm:inline rounded-md border border-[#E5DFD3] bg-white px-2 py-0.5 text-xs font-semibold text-[#0F2537] hover:border-[#B45309]">ES</a>
+            <a
+              href={lang === 'es' ? '/builder/?lang=es' : SITE.primaryCtaHref}
+              class="rounded-lg bg-[#0F2537] px-3 sm:px-4 py-2 text-xs font-semibold text-white hover:bg-[#193A56] transition whitespace-nowrap shadow-xs"
+            >
+              {lang === 'es' ? 'Crear PDF Gratis →' : 'Create Bill of Sale →'}
+            </a>
+            <details class="relative lg:hidden">
+              <summary
+                aria-label="Open navigation menu"
+                class="list-none cursor-pointer rounded-lg border border-[#D6CFC2] bg-white px-2.5 py-1.5 text-sm font-bold text-[#0F2537] hover:bg-[#F3EFE6] select-none"
+              >
+                ☰
+              </summary>
+              <div class="absolute right-0 mt-2 w-56 rounded-xl border border-[#E5DFD3] bg-white p-2 shadow-xl z-50 flex flex-col gap-0.5 text-sm">
+                <a href="/builder/" class="rounded-lg px-3 py-2 font-semibold text-[#B45309] hover:bg-[#FAF8F4]">Create Bill of Sale PDF →</a>
+                <a href="/states/" class="rounded-lg px-3 py-2 font-medium text-[#0F2537] hover:bg-[#FAF8F4]">All 50 States DMV Rules</a>
+                <a href="/types/" class="rounded-lg px-3 py-2 font-medium text-[#0F2537] hover:bg-[#FAF8F4]">12 Sale Types (Car, Boat, RV)</a>
+                <a href="/calculators/" class="rounded-lg px-3 py-2 font-medium text-[#0F2537] hover:bg-[#FAF8F4]">VIN Decoder &amp; Tax Calculator</a>
+                <a href="/checklist/" class="rounded-lg px-3 py-2 font-medium text-[#0F2537] hover:bg-[#FAF8F4]">Printable Closing Checklist</a>
+                <a href="/guides/" class="rounded-lg px-3 py-2 font-medium text-[#0F2537] hover:bg-[#FAF8F4]">DMV Guides &amp; Checklists</a>
+                <a href="/es/" class="rounded-lg px-3 py-2 font-medium text-[#0F2537] hover:bg-[#FAF8F4]">Español (ES)</a>
+                <a href="/about/" class="rounded-lg px-3 py-2 font-medium text-[#4B5E6F] hover:bg-[#FAF8F4]">About &amp; Privacy</a>
+              </div>
+            </details>
+          </nav>
+        </div>
+      </header>
+    )}
+    <main class="flex-1">
+      <slot />
+    </main>
+    {!hideChrome && (
+      <footer class="border-t border-[#E5DFD3] bg-[#0F2537] text-slate-300 py-10 text-xs">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 grid gap-8 md:grid-cols-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-2">
+              <img src="/favicon.svg" alt="ClearBillOfSale mark" width="24" height="24" class="h-6 w-6 rounded" />
+              <span class="font-serif-legal text-base font-bold text-white">{SITE.name}</span>
+            </div>
+            <p class="leading-relaxed text-slate-400">
+              100% browser-local 50-state Vehicle, Boat, Trailer &amp; Property Bill of Sale PDF generator. Zero cloud storage, zero $39/month subscription traps.
+            </p>
+            <p class="text-[11px] text-slate-400">
+              Support: <a href={`mailto:${SITE.email}`} class="text-amber-300 hover:underline">{SITE.email}</a>
+            </p>
+          </div>
+          <div>
+            <p class="font-semibold text-white uppercase tracking-wider text-[11px] mb-2.5">Popular States</p>
+            <ul class="space-y-1.5">
+              <li><a href="/states/california-bill-of-sale/" class="hover:text-white">California (REG 135)</a></li>
+              <li><a href="/states/texas-bill-of-sale/" class="hover:text-white">Texas (Form 130-U)</a></li>
+              <li><a href="/states/florida-bill-of-sale/" class="hover:text-white">Florida (HSMV 82050)</a></li>
+              <li><a href="/states/new-york-bill-of-sale/" class="hover:text-white">New York (MV-912)</a></li>
+              <li><a href="/states/ohio-bill-of-sale/" class="hover:text-white">Ohio (Notary Required)</a></li>
+              <li><a href="/2026-state-bill-of-sale-notary-index/" class="text-amber-300 hover:underline">2026 50-State Notary Index →</a></li>
+              <li><a href="/dmv/" class="hover:text-white">30 State × Car/Boat/Trailer Guides</a></li>
+              <li><a href="/states/" class="text-amber-300 hover:underline">All 50 States + D.C. →</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="font-semibold text-white uppercase tracking-wider text-[11px] mb-2.5">Tools &amp; Compare</p>
+            <ul class="space-y-1.5">
+              <li><a href="/car-bill-of-sale-pdf/" class="text-amber-300 hover:underline">Car Bill of Sale PDF Template</a></li>
+              <li><a href="/builder/" class="hover:text-white">Bill of Sale PDF Builder</a></li>
+              <li><a href="/calculators/vin-check-digit-decoder/" class="hover:text-white">Free 17-Digit VIN Validator</a></li>
+              <li><a href="/calculators/vehicle-sales-tax-calculator/" class="hover:text-white">Private Car Sales Tax Calculator</a></li>
+              <li><a href="/checklist/" class="hover:text-white">Printable Closing-Day Checklist</a></li>
+              <li><a href="/compare/lawdepot-alternative/" class="hover:text-white">ClearBillOfSale vs LawDepot</a></li>
+              <li><a href="/compare/eforms-alternative/" class="hover:text-white">ClearBillOfSale vs eForms</a></li>
+              <li><a href="/compare/rocket-lawyer-alternative/" class="hover:text-white">ClearBillOfSale vs Rocket Lawyer</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="font-semibold text-white uppercase tracking-wider text-[11px] mb-2.5">Compliance &amp; Legal</p>
+            <ul class="space-y-1.5">
+              <li><a href="/guides/" class="hover:text-white">DMV Compliance Guides</a></li>
+              <li><a href="/es/" class="hover:text-white">Contrato de Compraventa (ES)</a></li>
+              <li><a href="/about/" class="hover:text-white">About ClearBillOfSale</a></li>
+              <li><a href="/privacy/" class="hover:text-white">Privacy Policy (Local-First)</a></li>
+              <li><a href="/terms/" class="hover:text-white">Terms of Service</a></li>
+              <li><a href="/refund/" class="hover:text-white">Refund Policy</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
+          <span>© {SITE.year} {SITE.name}. All rights reserved.</span>
+          <span>Self-help legal document software — not a law firm and does not provide legal advice.</span>
+        </div>
+      </footer>
+    )}
+    <script is:inline>
+      (function () {
+        if (!location.pathname.startsWith('/admin')) {
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ type: 'pageview', path: location.pathname, referrer: window.__mfAttr || '' }),
+          }).catch(function () {});
+        }
+        window.addEventListener('error', function (e) {
+          if (sessionStorage.getItem('mf_err_sent')) return;
+          sessionStorage.setItem('mf_err_sent', '1');
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ type: 'js_error', path: location.pathname, meta: String((e && e.message) || 'error').slice(0, 140) }),
+          }).catch(function () {});
+        });
+      })();
+    </script>
+  </body>
+</html>

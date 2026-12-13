@@ -1,0 +1,253 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { STATES } from '../../data/states';
+
+const embedSnippet = `<iframe src="${SITE.url}/calculators/vehicle-sales-tax-calculator/?embed=1" width="100%" height="480" style="border:1px solid #E5DFD3;border-radius:14px;" loading="lazy" title="50-State Private Vehicle Sales Tax Calculator"></iframe>`;
+
+const faqs = [
+  {
+    q: 'Which U.S. states charge 0% sales tax on private-party car sales in 2026?',
+    a: 'Arizona, Nevada, Oregon, Montana, New Hampshire, Alaska (statewide), and Delaware (document fee instead of sales tax) charge 0% statewide sales tax on private-party used vehicle purchases. You still pay standard title and registration fees.',
+  },
+  {
+    q: 'Does the DMV use my Bill of Sale price or book value to calculate sales tax?',
+    a: 'Most states tax the agreed purchase price shown on your signed Bill of Sale and Title, provided it is reasonable. States such as Texas (80% Standard Presumptive Value), Georgia (7% TAVT fair market value), and Maryland/Kentucky (NADA clean retail unless notarized) compare against book value.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: '50-State Private-Party Vehicle Sales Tax Calculator',
+    url: `${SITE.url}/calculators/vehicle-sales-tax-calculator/`,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any (Browser-based)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Calculators', item: `${SITE.url}/calculators/` },
+      { '@type': 'ListItem', position: 3, name: 'Vehicle Sales Tax Calculator', item: `${SITE.url}/calculators/vehicle-sales-tax-calculator/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="50-State Private Car Sales Tax Calculator (2026) | ClearBillOfSale"
+  description="Estimate 2026 state DMV sales or excise tax on a private-party used car purchase across all 50 states + D.C., including 0% states (AZ, NV, OR, MT), SC $500 cap & AR exemption."
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <div id="non-embed-head" class="space-y-2">
+      <nav class="text-xs text-[#4B5E6F] flex items-center gap-1.5">
+        <a href="/" class="hover:text-[#0F2537]">Home</a>
+        <span>/</span>
+        <a href="/calculators/" class="hover:text-[#0F2537]">Calculators</a>
+        <span>/</span>
+        <span class="font-semibold text-[#0F2537]">Vehicle Sales Tax Calculator</span>
+      </nav>
+      <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold text-[#0F2537]">
+        50-State Private-Party Vehicle Sales Tax Calculator
+      </h1>
+      <p class="text-sm text-[#4B5E6F]">
+        Enter your buyer state and agreed purchase price to see estimated state motor vehicle tax, special state caps/exemptions, and your DMV title transfer deadline.
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E5DFD3] bg-white p-5 sm:p-6 shadow-xs space-y-4">
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label for="tx-state" class="block text-xs font-bold uppercase tracking-wider text-[#0F2537] mb-1.5">Buyer Registration State</label>
+          <select id="tx-state" class="w-full rounded-xl border border-[#D6CFC2] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0F2537]">
+            {STATES.map((s) => (
+              <option value={s.code}>{s.name} ({s.code})</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label for="tx-price" class="block text-xs font-bold uppercase tracking-wider text-[#0F2537] mb-1.5">Agreed Purchase Price (USD)</label>
+          <div class="flex gap-2">
+            <input
+              id="tx-price"
+              type="number"
+              min="0"
+              step="100"
+              placeholder="e.g. 18500"
+              class="w-full rounded-xl border border-[#D6CFC2] px-3.5 py-2.5 text-sm font-semibold text-[#0F2537]"
+            />
+            <button id="tx-clear" type="button" class="rounded-xl border border-[#E5DFD3] px-3 text-xs font-semibold text-[#4B5E6F] hover:text-red-700 cursor-pointer">
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tx-result" class="rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] p-4 space-y-3">
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div class="rounded-lg bg-white border border-[#E5DFD3] p-3">
+            <p class="text-[10px] font-bold uppercase text-[#B45309]">Est. State Base Tax</p>
+            <p id="tx-est-amt" class="font-serif-legal text-2xl font-bold text-[#0F2537] mt-0.5">—</p>
+            <p id="tx-rate-note" class="text-[11px] text-[#4B5E6F] mt-0.5">Enter price above</p>
+          </div>
+          <div class="rounded-lg bg-white border border-[#E5DFD3] p-3">
+            <p class="text-[10px] font-bold uppercase text-[#B45309]">Transfer Deadline</p>
+            <p id="tx-days" class="font-bold text-lg text-[#0F2537] mt-0.5">—</p>
+            <p id="tx-plates" class="text-[11px] text-[#4B5E6F] mt-0.5">—</p>
+          </div>
+          <div class="rounded-lg bg-white border border-[#E5DFD3] p-3">
+            <p class="text-[10px] font-bold uppercase text-[#B45309]">Notary Mandate</p>
+            <p id="tx-notary" class="font-bold text-sm text-[#0F2537] mt-1">—</p>
+          </div>
+        </div>
+        <p id="tx-detail" class="text-xs text-[#4B5E6F] leading-relaxed"></p>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <a id="tx-builder-cta" href="/builder/" target="_top" class="rounded-lg bg-[#B45309] hover:bg-[#92400E] px-4 py-2 text-xs font-bold text-white">
+            Create State Bill of Sale PDF →
+          </a>
+          <span class="text-[11px] text-[#4B5E6F]">Note: Local county/city surtaxes &amp; title fees may also apply.</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="embed-box" class="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-5">
+      <div class="space-y-3">
+        <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">2026 Notable State Private-Party Auto Tax Rules</h2>
+        <p class="text-xs text-[#4B5E6F] leading-relaxed">
+          Private-party vehicle sales tax rules differ sharply from dealer sales. Seven jurisdictions charge 0% statewide sales tax on private car purchases, while others apply flat caps or book-value floors (such as Texas 80% Standard Presumptive Value or Georgia 7% TAVT).
+        </p>
+        <div class="overflow-x-auto rounded-xl border border-[#E5DFD3]">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-[#0F2537] text-white">
+              <tr>
+                <th class="p-2.5">State</th>
+                <th class="p-2.5">Private-Party Tax Rule</th>
+                <th class="p-2.5">Transfer Window</th>
+                <th class="p-2.5">Key Exception</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E5DFD3] bg-white">
+              <tr><td class="p-2.5 font-bold">Arizona (AZ)</td><td class="p-2.5 text-emerald-800 font-semibold">0% Sales Tax</td><td class="p-2.5">15 days</td><td class="p-2.5">Private sales exempt from TPT</td></tr>
+              <tr><td class="p-2.5 font-bold">Nevada (NV)</td><td class="p-2.5 text-emerald-800 font-semibold">0% Sales Tax</td><td class="p-2.5">30 days</td><td class="p-2.5">Private sales 100% exempt</td></tr>
+              <tr><td class="p-2.5 font-bold">Oregon / Montana / NH</td><td class="p-2.5 text-emerald-800 font-semibold">0% State Tax</td><td class="p-2.5">30–40 days</td><td class="p-2.5">Title &amp; county reg fees only</td></tr>
+              <tr><td class="p-2.5 font-bold">South Carolina (SC)</td><td class="p-2.5">5.0% IMF (Max $500)</td><td class="p-2.5">45 days</td><td class="p-2.5">Hard $500 cap on any price</td></tr>
+              <tr><td class="p-2.5 font-bold">Arkansas (AR)</td><td class="p-2.5">6.5% ($0 if &lt;$4,000)</td><td class="p-2.5">30 days</td><td class="p-2.5">Cars under $4,000 pay $0 tax</td></tr>
+              <tr><td class="p-2.5 font-bold">California (CA)</td><td class="p-2.5">7.25%–10.75%</td><td class="p-2.5">10 days</td><td class="p-2.5">Based on buyer ZIP code</td></tr>
+              <tr><td class="p-2.5 font-bold">Texas (TX)</td><td class="p-2.5">6.25% SPV Floor</td><td class="p-2.5">30 days</td><td class="p-2.5">Greater of price or 80% SPV</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h2 class="font-serif-legal text-lg font-bold text-[#0F2537] pt-1">3 Documents DMV Clerks Check to Verify Your Tax Basis</h2>
+        <ul class="list-disc pl-5 text-xs text-[#4B5E6F] space-y-1.5">
+          <li><strong>Signed Dual-Copy Bill of Sale:</strong> Documents the exact agreed purchase price, sale date, and any disclosed mechanical defects justifying a below-book price.</li>
+          <li><strong>Assigned Certificate of Title:</strong> Ensure the purchase price written on the back of the title matches your Bill of Sale dollar-for-dollar (no white-out).</li>
+          <li><strong>Notarized Price Affidavit (MD, WV, KY, LA):</strong> Required in select states whenever buying significantly below NADA clean book value.</li>
+        </ul>
+      </div>
+      <div class="pt-3 border-t border-[#E5DFD3] space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-bold text-[#0F2537]">Embed This Free Sales Tax Calculator on Your Site</p>
+          <button id="copy-embed-btn" type="button" class="rounded-lg bg-[#0F2537] px-3 py-1.5 text-xs font-bold text-white cursor-pointer">Copy &lt;iframe&gt;</button>
+        </div>
+        <pre class="overflow-x-auto rounded-lg bg-[#FAF8F4] border border-[#E5DFD3] p-3 text-[11px] font-mono text-[#0F2537]">{embedSnippet}</pre>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { STATE_BY_CODE } from '../../data/states';
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('embed') === '1') {
+      document.querySelector('header')?.classList.add('hidden');
+      document.querySelector('footer')?.classList.add('hidden');
+      document.getElementById('non-embed-head')?.classList.add('hidden');
+      document.getElementById('embed-box')?.classList.add('hidden');
+    }
+
+    const sel = document.getElementById('tx-state') as HTMLSelectElement;
+    const priceIn = document.getElementById('tx-price') as HTMLInputElement;
+    const estAmt = document.getElementById('tx-est-amt') as HTMLElement;
+    const rateNote = document.getElementById('tx-rate-note') as HTMLElement;
+    const daysEl = document.getElementById('tx-days') as HTMLElement;
+    const platesEl = document.getElementById('tx-plates') as HTMLElement;
+    const notaryEl = document.getElementById('tx-notary') as HTMLElement;
+    const detailEl = document.getElementById('tx-detail') as HTMLElement;
+    const ctaEl = document.getElementById('tx-builder-cta') as HTMLAnchorElement;
+
+    const qSt = (params.get('state') || '').toUpperCase();
+    if (qSt && STATE_BY_CODE[qSt]) sel.value = qSt;
+
+    function calc() {
+      const st = STATE_BY_CODE[sel.value] || STATE_BY_CODE.CA;
+      const raw = priceIn.value.trim();
+      const price = raw === '' ? null : Math.max(0, Number(raw));
+
+      daysEl.textContent = `${st.transferDays} Days`;
+      platesEl.textContent = st.plateRule === 'vehicle' ? 'Plates stay with vehicle' : 'Seller removes plates';
+      notaryEl.textContent = st.notaryRequired ? '⚠ Mandatory / Conditional' : 'Optional';
+      detailEl.textContent = `${st.name} Rule: ${st.salesTaxRange}. ${st.pitfall}`;
+      const qs = new URLSearchParams({ state: st.code, type: 'car' });
+      if (price !== null && Number.isFinite(price) && price > 0) qs.set('price', String(Math.round(price)));
+      ctaEl.href = `/builder/?${qs.toString()}`;
+      ctaEl.textContent = `Create ${st.name} Bill of Sale PDF →`;
+
+      if (price === null || !Number.isFinite(price)) {
+        estAmt.textContent = '—';
+        rateNote.textContent = st.salesTaxRange;
+        return;
+      }
+
+      let tax = (price * st.baseTaxRate) / 100;
+      let extra = `${st.baseTaxRate}% base state rate`;
+      if (st.code === 'SC') {
+        tax = Math.min(tax, 500);
+        extra = '5% IMF capped at $500 max';
+      } else if (st.code === 'AR' && price < 4000) {
+        tax = 0;
+        extra = 'Exempt under $4,000 in AR!';
+      } else if (st.code === 'VA' && price > 0) {
+        tax = Math.max(tax, 75);
+        extra = '4.15% ($75 minimum in VA)';
+      } else if (st.baseTaxRate === 0) {
+        tax = 0;
+        extra = '0% state private-party sales tax!';
+      }
+
+      estAmt.textContent = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(tax);
+      rateNote.textContent = extra;
+    }
+
+    sel.addEventListener('change', calc);
+    priceIn.addEventListener('input', calc);
+    document.getElementById('tx-clear')?.addEventListener('click', () => {
+      priceIn.value = '';
+      calc();
+    });
+    document.getElementById('copy-embed-btn')?.addEventListener('click', async () => {
+      const code = document.querySelector('#embed-box pre')?.textContent || '';
+      try {
+        await navigator.clipboard.writeText(code);
+        const btn = document.getElementById('copy-embed-btn')!;
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => (btn.textContent = 'Copy <iframe>'), 2000);
+      } catch {}
+    });
+
+    calc();
+  </script>
+</BaseLayout>

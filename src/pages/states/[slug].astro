@@ -1,0 +1,383 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { STATES, STATE_BY_CODE, type StateRule } from '../../data/states';
+import { SALE_TYPES } from '../../data/saleTypes';
+
+export function getStaticPaths() {
+  return STATES.map((state) => ({
+    params: { slug: state.slug },
+    props: { state },
+  }));
+}
+
+interface Props {
+  state: StateRule;
+}
+
+const { state } = Astro.props;
+
+// Real geographic bordering & cross-border private auto-sale corridors (never alphabetical scaffolding)
+const STATE_BORDERS: Record<string, string[]> = {
+  AL: ['GA', 'FL', 'MS', 'TN'],
+  AK: ['WA', 'OR', 'MT', 'ID'],
+  AZ: ['CA', 'NV', 'UT', 'NM'],
+  AR: ['TX', 'LA', 'MS', 'TN'],
+  CA: ['NV', 'AZ', 'OR', 'WA'],
+  CO: ['WY', 'NE', 'KS', 'UT'],
+  CT: ['NY', 'MA', 'RI', 'NJ'],
+  DE: ['MD', 'PA', 'NJ', 'VA'],
+  DC: ['MD', 'VA', 'DE', 'PA'],
+  FL: ['GA', 'AL', 'SC', 'MS'],
+  GA: ['FL', 'AL', 'TN', 'SC'],
+  HI: ['CA', 'WA', 'OR', 'NV'],
+  ID: ['WA', 'OR', 'MT', 'UT'],
+  IL: ['WI', 'IN', 'IA', 'MO'],
+  IN: ['IL', 'OH', 'MI', 'KY'],
+  IA: ['MN', 'IL', 'MO', 'NE'],
+  KS: ['NE', 'MO', 'OK', 'CO'],
+  KY: ['OH', 'IN', 'TN', 'WV'],
+  LA: ['TX', 'AR', 'MS', 'AL'],
+  ME: ['NH', 'MA', 'VT', 'CT'],
+  MD: ['VA', 'PA', 'DE', 'DC'],
+  MA: ['NH', 'RI', 'CT', 'NY'],
+  MI: ['OH', 'IN', 'WI', 'IL'],
+  MN: ['WI', 'IA', 'ND', 'SD'],
+  MS: ['LA', 'AL', 'TN', 'AR'],
+  MO: ['IL', 'KS', 'IA', 'AR'],
+  MT: ['ID', 'WY', 'ND', 'SD'],
+  NE: ['IA', 'KS', 'CO', 'SD'],
+  NV: ['CA', 'AZ', 'UT', 'OR'],
+  NH: ['MA', 'ME', 'VT', 'CT'],
+  NJ: ['NY', 'PA', 'DE', 'CT'],
+  NM: ['AZ', 'TX', 'CO', 'OK'],
+  NY: ['NJ', 'PA', 'CT', 'MA'],
+  NC: ['SC', 'VA', 'TN', 'GA'],
+  ND: ['MN', 'SD', 'MT', 'WY'],
+  OH: ['PA', 'MI', 'IN', 'KY'],
+  OK: ['TX', 'KS', 'AR', 'MO'],
+  OR: ['WA', 'CA', 'NV', 'ID'],
+  PA: ['NJ', 'NY', 'OH', 'MD'],
+  RI: ['MA', 'CT', 'NY', 'NH'],
+  SC: ['NC', 'GA', 'FL', 'TN'],
+  SD: ['ND', 'MN', 'NE', 'WY'],
+  TN: ['KY', 'GA', 'NC', 'AL'],
+  TX: ['OK', 'LA', 'NM', 'AR'],
+  UT: ['AZ', 'NV', 'CO', 'ID'],
+  VT: ['NH', 'NY', 'MA', 'ME'],
+  VA: ['MD', 'NC', 'WV', 'DC'],
+  WA: ['OR', 'ID', 'CA', 'MT'],
+  WV: ['OH', 'PA', 'VA', 'KY'],
+  WI: ['IL', 'MN', 'MI', 'IA'],
+  WY: ['CO', 'MT', 'SD', 'UT'],
+};
+
+const nearbyStates = (STATE_BORDERS[state.code] || ['CA', 'TX', 'FL', 'NY'])
+  .map((code) => STATE_BY_CODE[code])
+  .filter(Boolean);
+
+const jurisLabel = state.code === 'LA' ? 'Parish' : state.code === 'AK' ? 'Borough' : state.code === 'DC' ? 'District' : 'County';
+
+const faqs = [
+  {
+    q: `Does ${state.code === 'AK' || state.code === 'AL' || state.code === 'AZ' || state.code === 'AR' || state.code === 'ID' || state.code === 'IL' || state.code === 'IN' || state.code === 'IA' || state.code === 'OH' || state.code === 'OK' || state.code === 'OR' ? 'an' : 'a'} ${state.name} Bill of Sale need to be notarized in 2026?`,
+    a: state.notaryNote,
+  },
+  {
+    q: `Who keeps the license plates after a private car sale in ${state.name}?`,
+    a: state.plateNote,
+  },
+  {
+    q: `How many days does the buyer have to transfer title in ${state.name}?`,
+    a: `Buyers in ${state.name} have ${state.transferDays} days from the sale date to apply for title transfer with ${state.dmvAgency}. Estimated motor vehicle tax: ${state.salesTaxRange}.`,
+  },
+  ...(state.extraFaqs || []),
+];
+
+const hreflangs = state.topEs
+  ? [
+      { lang: 'en', href: `${SITE.url}/states/${state.slug}/` },
+      { lang: 'es', href: `${SITE.url}/es/states/${state.slug}/` },
+      { lang: 'x-default', href: `${SITE.url}/states/${state.slug}/` },
+    ]
+  : [];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: '50 States', item: `${SITE.url}/states/` },
+      { '@type': 'ListItem', position: 3, name: `${state.name} Bill of Sale`, item: `${SITE.url}/states/${state.slug}/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+const seoTitle = state.seoTitle || `${state.name} Bill of Sale PDF (2026 ${state.code} DMV)`;
+const metaDesc = state.seoDesc || `2026 ${state.name} Bill of Sale PDF (${state.code} DMV). Check notary rules, ${state.transferDays}-day title deadline, plate rules & sales tax—no $39/mo subscription.`;
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={metaDesc}
+  hreflangs={hreflangs}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <nav class="text-xs text-[#4B5E6F] flex flex-wrap items-center gap-1.5">
+      <a href="/" class="hover:text-[#0F2537]">Home</a>
+      <span>/</span>
+      <a href="/states/" class="hover:text-[#0F2537]">50 States</a>
+      <span>/</span>
+      <span class="font-semibold text-[#0F2537]">{state.name} ({state.code})</span>
+    </nav>
+
+    <!-- Hero Box + 1-Step Quick Pre-Fill Launcher -->
+    <div class="rounded-2xl bg-[#0F2537] text-white p-6 sm:p-8 border-b-4 border-[#B45309] space-y-5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-md bg-[#B45309] px-2.5 py-0.5 text-xs font-bold">{state.code} · 2026 DMV READY</span>
+        <span class={`rounded-full px-2.5 py-0.5 text-xs font-bold ${state.notaryRequired ? 'bg-amber-300 text-[#0F2537]' : 'bg-white/15 text-slate-200'}`}>
+          {state.code === 'LA' ? '⚠ Notary + 2 Witnesses Auto-Enabled' : state.notaryRequired ? '⚠ Notary Block Auto-Enabled' : 'Notary Optional'}
+        </span>
+        {state.topEs && (
+          <a href={`/es/states/${state.slug}/`} class="rounded-full bg-white/10 hover:bg-white/20 px-2.5 py-0.5 text-xs font-semibold text-amber-200">
+            Ver en Español →
+          </a>
+        )}
+      </div>
+
+      <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold">
+        {state.heroH1 || `${state.name} Bill of Sale PDF Generator (${state.dmvFormNumber})`}
+      </h1>
+      <p class="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
+        {state.uniqueIntro ? (
+          state.uniqueIntro
+        ) : (
+          <>
+            Prepare a typed {state.name} vehicle, boat, trailer, or personal property Bill of Sale PDF configured for <strong>{state.dmvAgency}</strong>—complete with 17-digit ISO-3779 VIN check, Federal 20-year Odometer Disclosure, {jurisLabel} venue wording, and Dual-Copy Buyer + Seller print pack.
+          </>
+        )}
+      </p>
+
+      <!-- Inline 1-Step Quick Launch Pre-Fill Form -->
+      <form action="/builder/" method="get" class="rounded-xl bg-white/10 border border-white/15 p-3 grid sm:grid-cols-12 gap-2.5">
+        <input type="hidden" name="state" value={state.code} />
+        <div class="sm:col-span-4">
+          <label for="st-q-type" class="block text-[10px] font-bold uppercase tracking-wider text-amber-200 mb-1">Sale Type</label>
+          <select id="st-q-type" name="type" class="w-full rounded-lg bg-white text-[#0F2537] px-3 py-2 text-xs sm:text-sm font-semibold">
+            {SALE_TYPES.map((t) => (
+              <option value={t.id}>{t.shortName}</option>
+            ))}
+          </select>
+        </div>
+        <div class="sm:col-span-4">
+          <label for="st-q-price" class="block text-[10px] font-bold uppercase tracking-wider text-amber-200 mb-1">Agreed Price (Optional)</label>
+          <input id="st-q-price" name="price" type="number" min="0" step="100" placeholder="e.g. 16500" class="w-full rounded-lg bg-white text-[#0F2537] px-3 py-2 text-xs sm:text-sm font-semibold" />
+        </div>
+        <div class="sm:col-span-4 flex items-end">
+          <button type="submit" class="w-full rounded-lg bg-[#B45309] hover:bg-[#D97706] px-4 py-2 text-xs sm:text-sm font-bold text-white shadow cursor-pointer">
+            Build {state.code} PDF →
+          </button>
+        </div>
+      </form>
+
+      <div class="flex flex-wrap items-center gap-3 text-xs">
+        <a
+          href={`/builder/?state=${state.code}&blank=1`}
+          class="rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 px-3.5 py-2 font-semibold text-white transition"
+        >
+          Print Blank {state.code} Pen-Fillable PDF
+        </a>
+        <a
+          href={`/calculators/vehicle-sales-tax-calculator/?state=${state.code}`}
+          class="rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 px-3.5 py-2 font-semibold text-white transition"
+        >
+          Estimate {state.code} Vehicle Sales Tax
+        </a>
+      </div>
+    </div>
+
+    <!-- 4 Quick-Fact Tiles -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+      <div class="legal-card rounded-xl p-4">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">DMV Reference Form</p>
+        <p class="font-bold text-sm text-[#0F2537] mt-1">{state.dmvFormNumber}</p>
+        <p class="text-[#4B5E6F] mt-0.5">{state.dmvAgency}</p>
+      </div>
+      <div class="legal-card rounded-xl p-4">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">Transfer Window</p>
+        <p class="font-bold text-sm text-[#0F2537] mt-1">{state.transferDays} Days</p>
+        <p class="text-[#4B5E6F] mt-0.5">To title after private purchase</p>
+      </div>
+      <div class="legal-card rounded-xl p-4">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">Sales / Excise Tax</p>
+        <p class="font-bold text-sm text-[#0F2537] mt-1">{state.salesTaxRange}</p>
+      </div>
+      <div class="legal-card rounded-xl p-4">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">License Plates</p>
+        <p class="font-bold text-sm text-[#0F2537] mt-1">{state.plateRule === 'vehicle' ? 'Stay With Vehicle' : 'Seller Removes Plates'}</p>
+        <p class="text-[#4B5E6F] mt-0.5">{state.plateRule === 'vehicle' ? 'Standard sequential tags' : 'Never leave your tag on'}</p>
+      </div>
+    </div>
+
+    <!-- Pitfall Warning Banner -->
+    <div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 space-y-1.5">
+      <p class="text-xs font-bold uppercase tracking-wider text-amber-900">Common {state.name} Private-Sale Pitfall to Avoid</p>
+      <p class="text-sm text-amber-950 leading-relaxed">{state.pitfall}</p>
+    </div>
+
+    <!-- Detailed State Requirements -->
+    <div class="grid md:grid-cols-2 gap-5">
+      <div class="legal-card rounded-xl p-5 space-y-2.5">
+        <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">Notary &amp; Title Assignment Rules</h2>
+        <p class="text-sm text-[#4B5E6F] leading-relaxed">{state.notaryNote}</p>
+        <p class="text-sm text-[#4B5E6F] leading-relaxed">{state.titleNotes}</p>
+        {state.notaryRequired && (
+          <p class="text-xs pt-1">
+            <a href="/guides/does-a-bill-of-sale-need-to-be-notarized/" class="font-bold text-[#B45309] underline">Read full 6-State Notary Breakdown →</a>
+          </p>
+        )}
+      </div>
+      <div class="legal-card rounded-xl p-5 space-y-2.5">
+        <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">Odometer &amp; Seller Liability Release</h2>
+        <p class="text-sm text-[#4B5E6F] leading-relaxed">{state.odometerNote}</p>
+        <p class="text-sm text-[#4B5E6F] leading-relaxed">
+          <strong class="text-[#0F2537]">Seller Notice Action:</strong> {state.sellerNoticeForm}.
+        </p>
+        <p class="text-xs pt-1">
+          Official source: <a href={state.dmvOfficialUrl} target="_blank" rel="noopener noreferrer" class="font-bold text-[#B45309] underline">{state.dmvAgency} Portal ↗</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Structured DMV Compliance Reference Table -->
+    <section class="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-4">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">{state.name} ({state.code}) 2026 Private-Party Transfer Requirements Table</h2>
+      <div class="overflow-x-auto rounded-xl border border-[#E5DFD3]">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead class="bg-[#0F2537] text-white">
+            <tr>
+              <th class="p-3 font-semibold">Requirement</th>
+              <th class="p-3 font-semibold">{state.name} 2026 Standard</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E5DFD3] bg-white">
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Administering Agency</td><td class="p-3 text-[#334155]">{state.dmvAgency}</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Official Form Reference</td><td class="p-3 font-mono text-[#0F2537]">{state.dmvFormNumber}</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Local Venue Term</td><td class="p-3 text-[#334155]">{jurisLabel} ({state.code === 'LA' ? 'Parish + 2 Witnesses on Authentic Act' : state.code === 'AK' ? 'Borough' : 'County'})</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Notarization Rule</td><td class="p-3 text-[#334155]">{state.notaryRequired ? 'Mandatory / Conditional — do not pre-sign before visiting a notary' : 'Optional for standard private sales'}</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Buyer Title Transfer Deadline</td><td class="p-3 text-[#334155]">{state.transferDays} days from sale date</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Estimated Motor Vehicle Tax</td><td class="p-3 text-[#334155]">{state.salesTaxRange}</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">License Plate Disposition</td><td class="p-3 text-[#334155]">{state.plateNote}</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Federal Odometer Rule</td><td class="p-3 text-[#334155]">Mandatory for 2011+ model years under 49 CFR § 580.17 (20-year rule)</td></tr>
+            <tr><td class="p-3 font-semibold text-[#0F2537]">Seller Liability Shield</td><td class="p-3 text-[#334155]">{state.sellerNoticeForm}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="space-y-2 pt-1">
+        <h3 class="font-serif-legal text-lg font-bold text-[#0F2537]">Step-by-Step {state.name} Closing Checklist</h3>
+        <ul class="list-disc pl-5 text-xs sm:text-sm text-[#4B5E6F] space-y-1.5 leading-relaxed">
+          <li><strong>Verify the 17-digit VIN:</strong> Cross-check the dashboard VIN plate against the {state.code} Certificate of Title and run our offline <a href="/calculators/vin-check-digit-decoder/" class="text-[#B45309] font-semibold underline">ISO-3779 VIN Validator</a> to eliminate typos.</li>
+          <li><strong>Print Dual Copies (Buyer + Seller):</strong> Generate a clean typed PDF in our <a href={`/builder/?state=${state.code}&type=car`} class="text-[#B45309] font-semibold underline">{state.name} Bill of Sale Builder</a> so both parties keep an identical signed record with exact handover timestamp.</li>
+          <li><strong>Confirm Cleared Payment &amp; Photo ID:</strong> Bring our free <a href="/checklist/" class="text-[#B45309] font-semibold underline">Printable 1-Page Closing-Day Checklist</a> to the bank lobby; if the car still has a loan, follow our <a href="/guides/sell-car-with-a-lien-payoff-guide/" class="text-[#B45309] font-semibold underline">Lien Payoff Closing Guide</a>.</li>
+          <li><strong>File Seller Notice Before Canceling Insurance:</strong> Complete <code>{state.sellerNoticeForm}</code> and follow {state.name}’s plate rule ({state.plateRule === 'vehicle' ? 'leave standard plates on vehicle' : 'remove your license plates'}) before canceling auto insurance.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Quick Preset Launchers for This State -->
+    <div class="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-3">
+      <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">Pre-Filled {state.name} Templates by Asset Type</h2>
+      <div class="flex flex-wrap gap-2">
+        {SALE_TYPES.slice(0, 8).map((t) => (
+          <a
+            href={`/builder/?state=${state.code}&type=${t.id}`}
+            class="rounded-lg border border-[#D6CFC2] bg-[#FAF8F4] hover:border-[#B45309] px-3 py-1.5 text-xs font-semibold text-[#0F2537]"
+          >
+            {state.code} {t.shortName} Bill of Sale →
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- FAQs -->
+    <section class="space-y-3">
+      <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">{state.name} Bill of Sale FAQs</h2>
+      {faqs.map((f) => (
+        <details class="rounded-xl border border-[#E5DFD3] bg-white p-4">
+          <summary class="cursor-pointer font-bold text-sm text-[#0F2537]">{f.q}</summary>
+          <p class="mt-2 text-sm text-[#4B5E6F] leading-relaxed">{f.a}</p>
+        </details>
+      ))}
+    </section>
+
+    <!-- Real Geographic Bordering States & Cross-Border Buying Links -->
+    <section class="pt-4 border-t border-[#E5DFD3] space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#4B5E6F]">Bordering States &amp; Cross-Border Transfers</p>
+        <a href="/guides/buying-a-car-out-of-state-privately/" class="text-xs font-bold text-[#B45309] hover:underline">Buying a car across state lines? Read tax &amp; temp-tag guide →</a>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {nearbyStates.map((ns) => (
+          <a href={`/states/${ns.slug}/`} class="rounded-lg border border-[#E5DFD3] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F2537] hover:border-[#B45309]">
+            {ns.name} ({ns.code}) Bill of Sale →
+          </a>
+        ))}
+        <a href="/states/" class="rounded-lg bg-[#0F2537] px-3 py-1.5 text-xs font-semibold text-white">All 50 States →</a>
+      </div>
+    </section>
+  </article>
+
+  <!-- Copy-Intent Floating Conversion Toast -->
+  <div
+    id="cbs-en-copy-toast"
+    role="status"
+    aria-live="polite"
+    class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg rounded-2xl border-2 border-[#B45309] bg-[#0F2537] text-white px-4 py-3.5 shadow-2xl flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
+  >
+    <div class="text-xs leading-snug">
+      <p class="font-bold text-amber-300">Preparing {state.dmvFormNumber} in {state.name}?</p>
+      <p class="text-slate-200 mt-0.5">Generate a print-ready 3-in-1 PDF with VIN check &amp; buyer/seller copies (100% browser-local).</p>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <a
+        href={`/builder/?state=${state.code}`}
+        class="rounded-xl bg-[#B45309] hover:bg-[#D97706] px-3.5 py-2 text-xs font-bold text-white whitespace-nowrap"
+      >
+        Build {state.code} PDF →
+      </a>
+      <button
+        type="button"
+        id="cbs-en-copy-close"
+        aria-label="Dismiss"
+        class="rounded-lg px-2 py-1 text-xs text-slate-300 hover:text-white cursor-pointer"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var shown = false;
+      var toast = document.getElementById('cbs-en-copy-toast');
+      var closeBtn = document.getElementById('cbs-en-copy-close');
+      if (!toast) return;
+      if (closeBtn) closeBtn.addEventListener('click', function () { toast.classList.add('hidden'); });
+      document.addEventListener('copy', function () {
+        if (shown) return;
+        shown = true;
+        toast.classList.remove('hidden');
+      });
+    })();
+  </script>
+</BaseLayout>

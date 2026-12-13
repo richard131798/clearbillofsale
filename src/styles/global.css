@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --cb-navy: #0F2537;
+    --cb-navy-deep: #091824;
+    --cb-amber: #B45309;
+    --cb-amber-soft: #FEF3C7;
+    --cb-parchment: #FAF8F4;
+    --cb-paper: #FFFFFF;
+    --cb-border: #E5DFD3;
+    --cb-muted: #4B5E6F;
+  }
+
+  html {
+    background-color: var(--cb-parchment);
+    color: var(--cb-navy);
+    scroll-behavior: smooth;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  h1, h2, h3, .font-serif-legal {
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  }
+}
+
+.legal-card {
+  background: #FFFFFF;
+  border: 1px solid #E5DFD3;
+  box-shadow: 0 1px 2px rgba(15, 37, 55, 0.04);
+}
+
+.legal-card:hover {
+  border-color: #CFC6B6;
+  box-shadow: 0 8px 24px rgba(15, 37, 55, 0.06);
+}
+
+.legal-sheet {
+  background: #FFFFFF;
+  border: 1px solid #D6CFC2;
+  box-shadow: 0 14px 36px -12px rgba(15, 37, 55, 0.16);
+}

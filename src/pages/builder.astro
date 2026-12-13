@@ -1,0 +1,1583 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { STATES } from '../data/states';
+import { SALE_TYPES } from '../data/saleTypes';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `${SITE.name} 3-in-1 Bill of Sale PDF Builder`,
+    url: `${SITE.url}/builder/`,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any (Browser-based)',
+    offers: {
+      '@type': 'Offer',
+      price: '14.90',
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      url: `${SITE.url}/builder/`,
+    },
+  },
+];
+---
+
+<BaseLayout
+  title="Bill of Sale PDF Builder — 50-State DMV & Notary | ClearBillOfSale"
+  description="Create a 2026 state-compliant Vehicle, Boat, Trailer, or Personal Property Bill of Sale PDF with ISO-3779 VIN check, Federal Odometer Disclosure, Notary block, and Buyer+Seller Dual Copy."
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-6xl px-3.5 sm:px-6 py-6 sm:py-8 pb-24 lg:pb-10">
+    <!-- Shared Draft Banner (when counterparty opens #c=... link) -->
+    <div id="shared-draft-banner" class="hidden mb-5 rounded-xl border border-sky-300 bg-sky-50 p-4 text-sm text-sky-950 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="font-bold text-sky-950">Shared draft loaded for review</p>
+        <p class="text-xs text-sky-900 mt-0.5">
+          Verify the <strong>17-digit VIN</strong>, <strong>odometer reading</strong>, <strong>title status</strong>, and <strong>agreed price</strong> below before meeting at the bank or notary counter.
+        </p>
+      </div>
+      <button id="dismiss-shared-banner" type="button" class="rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-bold text-sky-900 hover:bg-sky-100 cursor-pointer">
+        Looks Good ✓
+      </button>
+    </div>
+
+    <!-- Blank Pen-Fillable Mode Banner -->
+    <div id="blank-mode-banner" class="hidden mb-5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+      <span>
+        <strong>Blank Pen-Fillable Print Mode active:</strong> PDF exports clean state-compliant write-in lines for hand-filling with a pen at the bank or meetup. Typing in any field automatically switches back to Typed Mode.
+      </span>
+      <button id="exit-blank-mode" type="button" class="rounded-lg border border-amber-400 bg-white px-2.5 py-1 font-bold text-amber-950 hover:bg-amber-100 cursor-pointer">
+        Exit Blank Mode
+      </button>
+    </div>
+
+    <!-- Post-Checkout Welcome Banner (?paid=1) -->
+    <div id="paid-banner" class="hidden mb-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="font-bold text-emerald-900">Payment received — activate your 3-in-1 Closing-Day PDF Pack</p>
+        <p class="text-xs text-emerald-800 mt-0.5">
+          Check your email inbox (including Spam/Promotions) for your <strong>Unlock Code</strong> (e.g., <code class="bg-white px-1 rounded">CB-XXXX-XXXX</code>), then click <em>Enter Unlock Code</em> below to export unlimited clean PDFs.
+        </p>
+      </div>
+      <button id="open-unlock-from-paid" type="button" class="rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-800 cursor-pointer">
+        Enter Unlock Code →
+      </button>
+    </div>
+
+    <!-- Top Compact Toolbar -->
+    <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+      <div>
+        <p id="ui-eyebrow" class="text-[11px] font-bold uppercase tracking-widest text-[#B45309]">100% Browser-Local • Zero Account • 50 States + D.C.</p>
+        <h1 id="ui-h1" class="font-serif-legal text-2xl sm:text-3xl font-bold text-[#0F2537] mt-0.5">
+          Bill of Sale PDF Builder
+        </h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-load-sample" type="button" class="rounded-full border border-amber-400 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100 transition cursor-pointer shadow-2xs">
+          ✨ Load Realistic Sample
+        </button>
+        <button id="btn-blank-mode" type="button" class="rounded-lg border border-[#D6CFC2] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F2537] hover:bg-[#F3EFE6] cursor-pointer">
+          Blank Pen-Fillable
+        </button>
+        <button id="btn-clear-form" type="button" class="rounded-lg border border-[#E5DFD3] bg-white px-3 py-1.5 text-xs font-medium text-[#4B5E6F] hover:text-red-700 cursor-pointer">
+          Clear
+        </button>
+        <button id="btn-copy-link" type="button" class="rounded-lg border border-[#0F2537] bg-[#0F2537] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#193A56] cursor-pointer">
+          Share Draft With Buyer/Seller
+        </button>
+        <a id="btn-sms-link" href="#" class="rounded-lg border border-[#D6CFC2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F2537] hover:bg-[#F3EFE6]">
+          Text Link
+        </a>
+        <span id="pro-badge" class="hidden rounded-full bg-emerald-100 border border-emerald-300 px-3 py-1 text-xs font-bold text-emerald-800">
+          ✓ 3-in-1 Pro Pack Unlocked
+        </span>
+      </div>
+    </div>
+
+    <!-- State Guardrails Banner -->
+    <div id="state-guardrail-bar" class="mb-6 rounded-xl border border-[#E5DFD3] bg-white p-3.5 sm:p-4 shadow-2xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#EFEAE0]">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="sg-state-pill" class="rounded-md bg-[#0F2537] px-2.5 py-0.5 text-xs font-bold text-white">CA</span>
+          <span id="sg-agency" class="text-xs sm:text-sm font-bold text-[#0F2537]">California DMV — Form REG 135 (Bill of Sale)</span>
+          <a id="sg-dmv-link" href="/states/california-bill-of-sale/" class="text-[11px] font-bold text-[#B45309] underline">State rules ↗</a>
+        </div>
+        <span id="sg-notary-pill" class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">Notary Optional</span>
+      </div>
+      <div class="grid sm:grid-cols-3 gap-2.5 pt-2.5 text-xs text-[#4B5E6F]">
+        <div><strong class="text-[#0F2537]">Plates:</strong> <span id="sg-plates"></span></div>
+        <div><strong class="text-[#0F2537]">Buyer Window:</strong> <span id="sg-days"></span></div>
+        <div><strong class="text-[#0F2537]">Seller Liability Shield:</strong> <span id="sg-notice"></span></div>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Workspace -->
+    <div data-mf-track="tool-workbench" class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Form Column (7 cols) -->
+      <div class="lg:col-span-7 space-y-5 min-w-0">
+        <!-- Quick-Start 1-Click Sample & Instant Blank Pill Bar -->
+        <div id="sample-quickstart-bar" class="rounded-xl border border-amber-300/80 bg-amber-50/70 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+          <p id="sample-quickstart-copy" class="text-xs text-amber-950">
+            <strong>Want to test a finished DMV-ready PDF first?</strong> Preview a complete state sample or grab a blank write-in form in 1 click.
+          </p>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              id="btn-load-sample-pill"
+              type="button"
+              class="rounded-full bg-[#0F2537] hover:bg-[#193A56] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition cursor-pointer"
+            >
+              ✨ Load Realistic Sample
+            </button>
+            <button
+              id="btn-quick-blank-pdf"
+              type="button"
+              class="rounded-full border border-[#0F2537] bg-white hover:bg-[#FAF8F4] px-3 py-1.5 text-xs font-bold text-[#0F2537] transition cursor-pointer"
+            >
+              ↓ Blank Write-In PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 1: State, Sale Type & Language -->
+        <div class="rounded-2xl border border-[#E5DFD3] bg-white p-4 sm:p-5 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="ui-sec1" class="font-serif-legal text-lg font-bold text-[#0F2537]">1. State, Asset Type &amp; Language</h2>
+            <div class="inline-flex rounded-lg border border-[#D6CFC2] bg-[#FAF8F4] p-0.5 text-xs">
+              <button type="button" data-lang="en" class="lang-btn rounded-md px-2.5 py-1 font-bold bg-[#0F2537] text-white cursor-pointer">English</button>
+              <button type="button" data-lang="es" class="lang-btn rounded-md px-2.5 py-1 font-semibold text-[#4B5E6F] cursor-pointer">Español</button>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3.5">
+            <div>
+              <label id="lbl-state" for="f-state" class="block text-xs font-semibold text-[#0F2537] mb-1">State / Jurisdiction</label>
+              <select id="f-state" name="state_code" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-3 py-2 text-sm text-[#0F2537] focus:border-[#B45309] focus:outline-none">
+                {STATES.map((s) => (
+                  <option value={s.code}>
+                    {s.name} ({s.code}){s.notaryRequired ? ' — Notary Required' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label id="lbl-type" for="f-type" class="block text-xs font-semibold text-[#0F2537] mb-1">Transaction Type (12 Presets)</label>
+              <select id="f-type" name="sale_type" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-3 py-2 text-sm text-[#0F2537] focus:border-[#B45309] focus:outline-none">
+                {SALE_TYPES.map((t) => (
+                  <option value={t.id}>{t.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label id="lbl-date" for="f-date" class="block text-xs font-semibold text-[#0F2537] mb-1">Date of Sale</label>
+              <input id="f-date" name="sale_date" type="date" class="w-full rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm text-[#0F2537]" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label id="lbl-time" for="f-time" class="block text-xs font-semibold text-[#0F2537]">Handover Time</label>
+                <button id="btn-time-now" type="button" class="text-[10px] font-bold text-[#B45309] hover:underline cursor-pointer">Set Now</button>
+              </div>
+              <input id="f-time" name="sale_time" type="time" class="w-full rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm text-[#0F2537]" />
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <label id="lbl-county" for="f-county" class="block text-xs font-semibold text-[#0F2537] mb-1">County</label>
+              <input id="f-county" name="county" type="text" placeholder="e.g. Orange County" class="w-full rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm text-[#0F2537]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Seller & Buyer -->
+        <div class="rounded-2xl border border-[#E5DFD3] bg-white p-4 sm:p-5 shadow-2xs space-y-4">
+          <h2 id="ui-sec2" class="font-serif-legal text-lg font-bold text-[#0F2537]">2. Seller &amp; Buyer Legal Details</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-2.5 rounded-xl bg-[#FAF8F4] p-3.5 border border-[#EFEAE0]">
+              <p id="lbl-seller-box" class="text-[11px] font-bold uppercase tracking-wider text-[#B45309]">Seller (Current Title Owner)</p>
+              <input id="f-seller-name" name="seller_name" autocomplete="name" type="text" placeholder="Full Legal Name (match title)" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-3 py-2 text-sm" />
+              <input id="f-coseller-name" name="co_seller_name" type="text" placeholder="Co-Seller Name (if title says 'AND')" class="w-full rounded-lg border border-[#E5DFD3] bg-white px-3 py-1.5 text-xs" />
+              <input id="f-seller-addr" name="seller_address" autocomplete="street-address" type="text" placeholder="Street Address, City, State ZIP" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-3 py-2 text-sm" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="f-seller-phone" name="seller_phone" type="text" placeholder="Phone / Email" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-2.5 py-2 text-xs" />
+                <input id="f-seller-id" name="seller_id" type="text" placeholder="DL / ID # (Opt.)" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-2.5 py-2 text-xs" />
+              </div>
+            </div>
+            <div class="space-y-2.5 rounded-xl bg-[#FAF8F4] p-3.5 border border-[#EFEAE0]">
+              <p id="lbl-buyer-box" class="text-[11px] font-bold uppercase tracking-wider text-[#0F2537]">Buyer (New Owner)</p>
+              <input id="f-buyer-name" name="buyer_name" type="text" placeholder="Full Legal Name (match photo ID)" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-3 py-2 text-sm" />
+              <input id="f-buyer-addr" name="buyer_address" type="text" placeholder="Street Address, City, State ZIP" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-3 py-2 text-sm" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="f-buyer-phone" name="buyer_phone" type="text" placeholder="Phone / Email" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-2.5 py-2 text-xs" />
+                <input id="f-buyer-id" name="buyer_id" type="text" placeholder="DL / ID # (Opt.)" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-2.5 py-2 text-xs" />
+              </div>
+              <p class="text-[10px] text-[#4B5E6F] leading-snug pt-0.5">
+                Tip: Never leave the Buyer name blank—that enables illegal title jumping (curbstoning).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Vehicle / Property Specs + Live VIN Check + Title Status -->
+        <div class="rounded-2xl border border-[#E5DFD3] bg-white p-4 sm:p-5 shadow-2xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="ui-sec3" class="font-serif-legal text-lg font-bold text-[#0F2537]">3. Vehicle / Property Identification</h2>
+            <span id="vin-status-pill" class="hidden rounded-full px-2.5 py-0.5 text-[11px] font-bold"></span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label for="f-year" class="block text-xs font-semibold text-[#0F2537] mb-1">Year</label>
+              <input id="f-year" name="vehicle_year" type="text" maxlength="4" placeholder="2019" class="w-full rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="f-make" class="block text-xs font-semibold text-[#0F2537] mb-1">Make / Brand</label>
+              <input id="f-make" name="vehicle_make" type="text" placeholder="Toyota" class="w-full rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="f-model" class="block text-xs font-semibold text-[#0F2537] mb-1">Model / Trim</label>
+              <input id="f-model" name="vehicle_model" type="text" placeholder="RAV4 XLE AWD" class="w-full rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="f-color" class="block text-xs font-semibold text-[#0F2537] mb-1">Color / Body</label>
+              <input id="f-color" name="vehicle_color" type="text" placeholder="Magnetic Gray" class="w-full rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3.5">
+            <div class="sm:col-span-1">
+              <label id="lbl-identifier" for="f-identifier" class="block text-xs font-semibold text-[#0F2537] mb-1">17-Digit VIN</label>
+              <input
+                id="f-identifier"
+                name="vehicle_vin"
+                type="text"
+                placeholder="e.g. 2T3P1RFV1KW014829"
+                class="w-full rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm font-mono uppercase tracking-wider"
+              />
+            </div>
+            <div>
+              <label for="f-title-no" class="block text-xs font-semibold text-[#0F2537] mb-1">Title / Reg # (Opt.)</label>
+              <input id="f-title-no" name="title_number" type="text" placeholder="e.g. CA-84920144" class="w-full rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm font-mono" />
+            </div>
+            <div>
+              <label for="f-title-status" class="block text-xs font-semibold text-[#0F2537] mb-1">Title Brand / Status</label>
+              <select id="f-title-status" name="title_status" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-2.5 py-2 text-sm text-[#0F2537]">
+                <option value="clean">Clean Title</option>
+                <option value="salvage">Salvage Title Brand</option>
+                <option value="rebuilt">Rebuilt / Reconstructed</option>
+                <option value="duplicate">Duplicate Title</option>
+                <option value="no_title">No Title (Bill of Sale Only)</option>
+              </select>
+            </div>
+          </div>
+          <p id="vin-feedback-line" class="text-[11px] text-[#4B5E6F] -mt-2">
+            Offline ISO-3779 check-digit validation catches 0/O and 1/I typos before you print.
+          </p>
+
+          <!-- Odometer Row -->
+          <div id="odometer-section" class="grid sm:grid-cols-2 gap-3.5 pt-1">
+            <div>
+              <label id="lbl-odometer" for="f-odometer" class="block text-xs font-semibold text-[#0F2537] mb-1">Odometer Reading (Miles)</label>
+              <input id="f-odometer" name="odometer" type="text" placeholder="e.g. 64,250" class="w-full rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="f-odom-status" class="block text-xs font-semibold text-[#0F2537] mb-1">Federal Odometer Certification</label>
+              <select id="f-odom-status" name="odometer_status" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-3 py-2 text-sm">
+                <option value="actual">Actual Mileage (Most Common)</option>
+                <option value="exceeds">Exceeds Mechanical Limits</option>
+                <option value="not_actual">NOT Actual Mileage (Discrepancy)</option>
+                <option value="exempt">Federally Exempt (2010 or older / &gt;16k GVWR)</option>
+              </select>
+            </div>
+          </div>
+          <div id="odom-rule-alert" class="hidden rounded-lg border px-3 py-2 text-xs"></div>
+        </div>
+
+        <!-- Card 4: Price, Clauses & 3-in-1 Print Pack Options -->
+        <div class="rounded-2xl border border-[#E5DFD3] bg-white p-4 sm:p-5 shadow-2xs space-y-4">
+          <h2 id="ui-sec4" class="font-serif-legal text-lg font-bold text-[#0F2537]">4. Price, Legal Clauses &amp; 3-in-1 Closing Pack</h2>
+          <div class="grid sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="f-price" class="block text-xs font-semibold text-[#0F2537] mb-1">Purchase Price (USD — enter 0 for Family Gift)</label>
+              <input id="f-price" name="sale_price" type="text" inputmode="decimal" placeholder="21500" class="w-full rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm font-semibold" />
+              <p id="price-words-hint" class="text-[11px] text-[#B45309] font-medium mt-1 hidden"></p>
+            </div>
+            <div>
+              <label for="f-payment" class="block text-xs font-semibold text-[#0F2537] mb-1">Payment Method / Terms</label>
+              <input id="f-payment" name="payment_method" type="text" placeholder="Cashier’s Check verified at bank" class="w-full rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm" />
+              <div class="flex flex-wrap gap-1.5 mt-1.5">
+                <button type="button" data-pay="Cashier’s Check (Verified at Bank)" class="pay-chip rounded-full border border-[#D6CFC2] bg-[#FAF8F4] hover:border-[#B45309] px-2 py-0.5 text-[10px] font-semibold text-[#0F2537] cursor-pointer">Cashier’s Check</button>
+                <button type="button" data-pay="Cash in Full (Verified at Bank)" class="pay-chip rounded-full border border-[#D6CFC2] bg-[#FAF8F4] hover:border-[#B45309] px-2 py-0.5 text-[10px] font-semibold text-[#0F2537] cursor-pointer">Cash</button>
+                <button type="button" data-pay="Bank Wire Transfer (Cleared)" class="pay-chip rounded-full border border-[#D6CFC2] bg-[#FAF8F4] hover:border-[#B45309] px-2 py-0.5 text-[10px] font-semibold text-[#0F2537] cursor-pointer">Bank Wire</button>
+                <button type="button" data-pay="Bona Fide Family Gift ($0)" data-gift="1" class="pay-chip rounded-full border border-[#D6CFC2] bg-[#FAF8F4] hover:border-[#B45309] px-2 py-0.5 text-[10px] font-semibold text-[#0F2537] cursor-pointer">Family Gift ($0)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-2.5 text-xs">
+            <label class="flex items-start gap-2.5 rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] p-3 cursor-pointer">
+              <input id="f-as-is" type="checkbox" checked class="mt-0.5 accent-[#0F2537]" />
+              <span><strong class="text-[#0F2537]">Strict "AS-IS, WHERE-IS" Clause</strong><br /><span class="text-[#4B5E6F]">UCC § 2-316 no-warranty protection</span></span>
+            </label>
+            <label class="flex items-start gap-2.5 rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] p-3 cursor-pointer">
+              <input id="f-no-lien" type="checkbox" checked class="mt-0.5 accent-[#0F2537]" />
+              <span><strong class="text-[#0F2537]">Seller Lien-Free Warranty</strong><br /><span class="text-[#4B5E6F]">Certifies clean title &amp; zero unpaid loans</span></span>
+            </label>
+            <label class="flex items-start gap-2.5 rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] p-3 cursor-pointer">
+              <input id="f-inc-odom" type="checkbox" checked class="mt-0.5 accent-[#0F2537]" />
+              <span><strong class="text-[#0F2537]">Federal Odometer Statement</strong><br /><span class="text-[#4B5E6F]">49 CFR § 580 checkboxes (2011+ required)</span></span>
+            </label>
+            <label class="flex items-start gap-2.5 rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] p-3 cursor-pointer">
+              <input id="f-inc-notary" type="checkbox" class="mt-0.5 accent-[#B45309]" />
+              <span><strong class="text-[#0F2537]">Notary Public Acknowledgment</strong><br /><span class="text-[#4B5E6F]">Auto-enabled for LA, MD, MT, NE, OH, WV</span></span>
+            </label>
+            <label class="sm:col-span-2 flex items-start gap-2.5 rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] p-3 cursor-pointer">
+              <input id="f-inc-witnesses" type="checkbox" class="mt-0.5 accent-[#B45309]" />
+              <span><strong class="text-[#0F2537]">Add 2 Witness Signature Lines</strong> — Auto-enabled for <strong>Louisiana</strong> Authentic Acts (<code>La. R.S. 32:705</code> requires Notary + 2 Witnesses) and optional in all other states.</span>
+            </label>
+            <label class="sm:col-span-2 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50/70 p-3 cursor-pointer">
+              <input id="f-dual-copy" type="checkbox" checked class="mt-0.5 accent-[#B45309]" />
+              <span><strong class="text-[#0F2537]">Buyer + Seller Dual-Copy (2 Pages)</strong> — Prints matching <code>BUYER COPY</code> and <code>SELLER COPY</code> with tamper-proof written-out dollar amount.</span>
+            </label>
+            <label class="sm:col-span-2 flex items-start gap-2.5 rounded-xl border border-emerald-300 bg-emerald-50/60 p-3 cursor-pointer">
+              <input id="f-inc-checklist" type="checkbox" checked class="mt-0.5 accent-emerald-700" />
+              <span><strong class="text-[#0F2537]">Bonus Page: State Post-Sale Liability &amp; DMV Checklist</strong> — Automatically appends your state’s plate rule, official Release of Liability form, and bank-closing anti-fraud steps.</span>
+            </label>
+            <label class="sm:col-span-2 flex items-start gap-2.5 rounded-xl border border-[#D6CFC2] bg-[#FAF8F4] p-3 cursor-pointer">
+              <input id="f-inc-deposit" type="checkbox" class="mt-0.5 accent-[#0F2537]" />
+              <span><strong class="text-[#0F2537]">Optional Page: Cash Hold Deposit Receipt</strong> — Taking a deposit today while buyer arranges bank funds? Leave deposit blank to hand-write at closing, or type the exact amount below.</span>
+            </label>
+          </div>
+
+          <div id="deposit-fields" class="hidden grid sm:grid-cols-2 gap-3 rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] p-3.5 text-xs">
+            <div>
+              <label for="f-dep-amt" class="block font-semibold text-[#0F2537] mb-1">Hold Deposit Paid Today (USD — optional)</label>
+              <input id="f-dep-amt" type="text" inputmode="decimal" placeholder="Leave blank for write-in line" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="f-dep-due" class="block font-semibold text-[#0F2537] mb-1">Remaining Balance Due Date</label>
+              <input id="f-dep-due" type="date" class="w-full rounded-lg border border-[#D6CFC2] bg-white px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label for="f-notes" class="block text-xs font-semibold text-[#0F2537] mb-1">Disclosed Condition Notes &amp; Included Items (Keys, Smog, Spare Parts)</label>
+            <textarea id="f-notes" name="condition_notes" rows="2" placeholder="e.g. Includes 2 keys, valid 90-day Smog cert, clean title. Minor scratch on rear bumper disclosed to buyer." class="w-full rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm"></textarea>
+          </div>
+        </div>
+
+        <!-- Bottom-of-Form Finish & Export CTA Bar (Eliminates dead-end after Card 4) -->
+        <div id="builder-finish-bar" class="rounded-2xl border-2 border-[#0F2537] bg-[#0F2537] text-white p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Ready to Print or Sign at the Bank</p>
+              <p class="font-serif-legal text-lg font-bold text-white">Finish &amp; Export Your State-Compliant PDF</p>
+            </div>
+            <span class="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200">300 DPI US Letter · 0 Subscription</span>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            <button id="btn-finish-pro" type="button" class="rounded-xl bg-[#B45309] hover:bg-[#D97706] px-4 py-3 text-xs sm:text-sm font-bold text-white shadow transition cursor-pointer">
+              Unlock Clean 3-in-1 PDF ({SITE.priceDisplay}) →
+            </button>
+            <button id="btn-finish-draft" type="button" class="rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 px-4 py-3 text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+              Download Free Watermarked Draft PDF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sticky Live Preview & Export Column (5 cols) -->
+      <div id="preview-export-col" class="lg:col-span-5 lg:sticky lg:top-20 space-y-4 min-w-0">
+        <!-- Export Action Card -->
+        <div class="rounded-2xl border-2 border-[#0F2537] bg-white p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="pack-pages-badge" class="text-xs font-bold uppercase tracking-wider text-[#B45309]">3-in-1 Pack • 300-DPI US Letter</span>
+            <span class="text-xs font-semibold text-[#4B5E6F]">100% Local PDF</span>
+          </div>
+
+          <!-- Pre-Export Compliance Micro-Check -->
+          <div id="pre-export-check" class="rounded-lg bg-[#FAF8F4] border border-[#E5DFD3] px-3 py-2 text-[11px] text-[#334155] space-y-1">
+            <p class="font-bold text-[#0F2537] text-[10px] uppercase tracking-wider">Closing-Day Pre-Print Check</p>
+            <div id="pec-list" class="flex flex-wrap gap-x-3 gap-y-1"></div>
+          </div>
+
+          <button id="btn-export-pro" type="button" class="w-full rounded-xl bg-[#B45309] hover:bg-[#92400E] px-4 py-3 text-sm font-bold text-white shadow-sm transition cursor-pointer flex items-center justify-center gap-2">
+            <span id="pro-btn-label">Unlock 3-in-1 Clean PDF Pack ({SITE.priceDisplay}) →</span>
+          </button>
+
+          <button id="btn-export-draft" type="button" class="w-full rounded-xl border border-[#0F2537] bg-white hover:bg-[#FAF8F4] px-4 py-2.5 text-xs font-bold text-[#0F2537] transition cursor-pointer">
+            Download Free Watermarked Draft PDF (No Account)
+          </button>
+
+          <div class="flex items-center justify-between text-[11px] text-[#4B5E6F] pt-1">
+            <span>One-time {SITE.priceDisplay} • Unlimited edits</span>
+            <button id="btn-have-code" type="button" class="font-bold text-[#0F2537] underline hover:text-[#B45309] cursor-pointer">
+              Enter unlock code
+            </button>
+          </div>
+
+          <!-- High-Visibility Collapsible Email Draft Backup right under Export CTA -->
+          <details class="border-t border-[#EFEAE0] pt-2.5 text-xs">
+            <summary class="cursor-pointer font-semibold text-[#0F2537] hover:text-[#B45309]">
+              Printing tomorrow at the bank? Email private review link →
+            </summary>
+            <form id="email-backup-form" class="mt-2.5 flex gap-2">
+              <input id="backup-email" type="email" required placeholder="buyer-or-your@email.com" class="flex-1 min-w-0 rounded-lg border border-[#D6CFC2] px-2.5 py-1.5 text-xs" />
+              <button id="backup-submit" type="submit" class="rounded-lg bg-[#0F2537] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#193A56] cursor-pointer whitespace-nowrap">
+                Email Link
+              </button>
+            </form>
+            <p id="backup-status" class="text-[11px] mt-1.5 hidden"></p>
+          </details>
+        </div>
+
+        <!-- Post-Draft Peak-Satisfaction Upgrade Card -->
+        <div id="post-draft-card" class="hidden rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 space-y-2.5">
+          <p class="text-xs font-bold text-amber-900">✓ Draft PDF downloaded! Never bring a "SAMPLE DRAFT" sheet to the DMV.</p>
+          <p class="text-xs text-amber-900/90 leading-relaxed">
+            Unlock the watermark-free <strong>3-in-1 Closing-Day Pack</strong> (Buyer + Seller Dual Copy, State Post-Sale Liability Sheet, Optional Deposit Receipt, Notary Block &amp; EN/ES) for <strong>{SITE.priceDisplay} once</strong> — with unlimited edits if you spot a typo at the bank.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button id="post-draft-unlock" type="button" class="rounded-lg bg-[#0F2537] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#193A56] cursor-pointer">
+              Compare Draft vs. Clean 3-in-1 →
+            </button>
+            <button id="post-draft-sample" type="button" class="rounded-lg border border-amber-700/30 bg-white px-3 py-2 text-xs font-semibold text-[#0F2537] hover:bg-amber-100 cursor-pointer">
+              Print-Test Clean Sample Demo PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Realistic Paper Document Sheet Preview (Mobile Preview anchor target!) -->
+        <div id="paper-preview-sheet" class="scroll-mt-20 legal-sheet rounded-lg overflow-hidden text-[11px] leading-snug bg-white">
+          <div class="bg-[#0F2537] text-white px-4 py-3 border-b-4 border-[#B45309] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p id="pv-title" class="font-serif-legal text-sm font-bold tracking-wide truncate">CALIFORNIA BILL OF SALE</p>
+              <p id="pv-sub" class="text-[10px] text-slate-300 truncate">Car / Truck / SUV • California DMV (REG 135)</p>
+            </div>
+            <span id="pv-copy-badge" class="rounded bg-[#B45309] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider whitespace-nowrap">BUYER + SELLER</span>
+          </div>
+
+          <div class="p-4 space-y-2.5 bg-white relative">
+            <div class="flex flex-wrap justify-between gap-1 text-[10px] bg-[#FAF8F4] border border-[#D6CFC2] px-2.5 py-1.5 text-[#4B5E6F]">
+              <span><strong>Date:</strong> <span id="pv-date">—</span></span>
+              <span><strong id="pv-county-lbl">County:</strong> <span id="pv-county">—</span></span>
+            </div>
+
+            <div class="grid grid-cols-2 border border-[#CBD5E1] divide-x divide-[#CBD5E1]">
+              <div class="p-2">
+                <p class="text-[8.5px] font-bold uppercase tracking-wider text-[#B45309]">1A. Seller (Transferor)</p>
+                <p id="pv-seller" class="font-bold text-[#0F2537] truncate mt-0.5">Seller Name</p>
+                <p id="pv-coseller" class="hidden text-[9.5px] font-semibold text-[#0F2537] truncate"></p>
+                <p id="pv-seller-addr" class="text-[9.5px] text-[#4B5E6F] truncate">Address</p>
+              </div>
+              <div class="p-2">
+                <p class="text-[8.5px] font-bold uppercase tracking-wider text-[#0F2537]">1B. Buyer (Transferee)</p>
+                <p id="pv-buyer" class="font-bold text-[#0F2537] truncate mt-0.5">Buyer Name</p>
+                <p id="pv-buyer-addr" class="text-[9.5px] text-[#4B5E6F] truncate">Address</p>
+              </div>
+            </div>
+
+            <div class="border border-[#CBD5E1] p-2.5 space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <p class="text-[8.5px] font-bold uppercase tracking-wider text-[#4B5E6F]">2. Vehicle / Property Specification</p>
+                <span id="pv-title-status" class="rounded bg-slate-100 px-1.5 py-0.5 text-[8.5px] font-bold text-[#0F2537]">Clean Title</span>
+              </div>
+              <p id="pv-vehicle" class="font-bold text-xs text-[#0F2537]">—</p>
+              <div class="flex flex-wrap items-center justify-between gap-1 text-[10px]">
+                <span class="font-mono text-[#0F2537]">ID/VIN: <strong id="pv-vin">—</strong></span>
+                <span class="text-[#4B5E6F]">Odometer: <strong id="pv-odom">—</strong></span>
+              </div>
+            </div>
+
+            <div class="border border-amber-300 bg-amber-50/70 p-2.5 space-y-0.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[8.5px] font-bold uppercase tracking-wider text-amber-900">3. Total Purchase Price</p>
+                <span id="pv-payment" class="text-[9.5px] text-[#4B5E6F] truncate max-w-[55%]">Payment Terms</span>
+              </div>
+              <p id="pv-price" class="font-serif-legal text-base font-bold text-[#0F2537]">$—</p>
+              <p id="pv-price-words" class="text-[9.5px] italic text-amber-900/90 hidden"></p>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 text-[9.5px]">
+              <span id="pv-chip-asis" class="rounded bg-slate-100 px-2 py-0.5 font-semibold text-[#0F2537]">✓ AS-IS (UCC § 2-316)</span>
+              <span id="pv-chip-lien" class="rounded bg-slate-100 px-2 py-0.5 font-semibold text-[#0F2537]">✓ Lien-Free</span>
+              <span id="pv-chip-odom" class="rounded bg-slate-100 px-2 py-0.5 font-semibold text-[#0F2537]">✓ 49 CFR Odometer</span>
+              <span id="pv-chip-notary" class="hidden rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">✓ Notary Seal Block</span>
+              <span id="pv-chip-witness" class="hidden rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">✓ 2 Witnesses</span>
+              <span id="pv-chip-dep" class="hidden rounded bg-sky-100 px-2 py-0.5 font-semibold text-sky-900">+ Deposit Receipt</span>
+              <span id="pv-chip-chk" class="rounded bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-900">+ State DMV Sheet</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 pt-3 border-t border-dashed border-[#CBD5E1] text-[9.5px] text-[#4B5E6F]">
+              <div>
+                <div class="border-b border-[#0F2537] h-4"></div>
+                <p class="mt-0.5">Seller Signature &amp; Date</p>
+              </div>
+              <div>
+                <div class="border-b border-[#0F2537] h-4"></div>
+                <p class="mt-0.5">Buyer Signature &amp; Date</p>
+              </div>
+            </div>
+
+            <div id="pv-witness-preview" class="hidden grid grid-cols-2 gap-4 pt-1 text-[9px] text-amber-900">
+              <div>
+                <div class="border-b border-amber-700/60 h-3"></div>
+                <p class="mt-0.5">Witness #1 Signature</p>
+              </div>
+              <div>
+                <div class="border-b border-amber-700/60 h-3"></div>
+                <p class="mt-0.5">Witness #2 Signature</p>
+              </div>
+            </div>
+
+            <div id="pv-notary-preview" class="hidden rounded border border-dashed border-amber-500 bg-amber-50/40 p-2 flex items-center justify-between text-[9px] text-amber-900">
+              <span id="pv-notary-venue">Notary Public Acknowledgment &amp; Commission Expiry</span>
+              <span class="border border-dashed border-amber-500 px-2 py-1 font-bold">[ SEAL ]</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO & Trust Reference Section below Builder -->
+    <section class="mt-12 pt-8 border-t border-[#E5DFD3] grid lg:grid-cols-12 gap-6 text-xs">
+      <div class="lg:col-span-7 space-y-3">
+        <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">What Every DMV Clerk Checks on a Private Bill of Sale</h2>
+        <div class="overflow-x-auto rounded-xl border border-[#E5DFD3] bg-white">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-[#0F2537] text-white">
+              <tr>
+                <th class="p-2.5">Field</th>
+                <th class="p-2.5">Why It Matters at Closing</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E5DFD3]">
+              <tr><td class="p-2.5 font-bold">17-Digit ISO-3779 VIN</td><td class="p-2.5 text-[#4B5E6F]">One 0/O or 1/I typo delays title issuance; our Position-9 checksum validates offline.</td></tr>
+              <tr><td class="p-2.5 font-bold">Numeric + Written Price</td><td class="p-2.5 text-[#4B5E6F]">Check-style written words prevent price disputes during county/parish sales-tax assessment.</td></tr>
+              <tr><td class="p-2.5 font-bold">Date + Handover Time</td><td class="p-2.5 text-[#4B5E6F]">Proves exact minute risk transferred if buyer incurs toll or red-light citations on the drive home.</td></tr>
+              <tr><td class="p-2.5 font-bold">Title Brand &amp; Co-Seller</td><td class="p-2.5 text-[#4B5E6F]">Discloses Clean vs. Salvage/Rebuilt status and includes Co-Seller lines for joint "AND" titles.</td></tr>
+              <tr><td class="p-2.5 font-bold">Notary &amp; LA 2-Witness Act</td><td class="p-2.5 text-[#4B5E6F]">Auto-enables Notary in LA, MD, MT, NE, OH, WV—plus Parish wording &amp; 2 Witness lines for Louisiana.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="lg:col-span-5 space-y-3">
+        <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">Helpful Closing Tools &amp; Guides</h2>
+        <ul class="space-y-2 rounded-xl border border-[#E5DFD3] bg-white p-4">
+          <li><a href="/checklist/" class="font-bold text-[#B45309] hover:underline">Printable 1-Page Closing-Day Fraud &amp; DMV Checklist →</a></li>
+          <li><a href="/calculators/vin-check-digit-decoder/" class="font-bold text-[#0F2537] hover:text-[#B45309]">17-Digit VIN Check-Digit Validator &amp; Decoder →</a></li>
+          <li><a href="/calculators/vehicle-sales-tax-calculator/" class="font-bold text-[#0F2537] hover:text-[#B45309]">50-State Private Car Sales Tax Estimator →</a></li>
+          <li><a href="/guides/sell-car-with-a-lien-payoff-guide/" class="font-bold text-[#0F2537] hover:text-[#B45309]">How to Sell a Car With a Lien (Bank Payoff Guide) →</a></li>
+          <li><a href="/guides/buying-a-car-out-of-state-privately/" class="font-bold text-[#0F2537] hover:text-[#B45309]">Buying a Car Out of State Privately (Tax &amp; Temp Tags) →</a></li>
+          <li><a href="/states/" class="font-bold text-[#0F2537] hover:text-[#B45309]">Browse All 50 States + D.C. DMV Rules →</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="mt-8">
+      <MicroFeedbackBar />
+    </div>
+  </section>
+
+  <!-- Mobile Sticky Bottom Action Bar (<lg): Preview jumps straight to #paper-preview-sheet! -->
+  <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#D6CFC2] bg-white/95 backdrop-blur px-3 py-2.5 shadow-lg">
+    <div class="mx-auto max-w-xl flex items-center gap-2">
+      <a href="#paper-preview-sheet" class="rounded-lg border border-[#D6CFC2] bg-[#FAF8F4] px-3 py-2 text-xs font-bold text-[#0F2537] whitespace-nowrap">
+        Preview
+      </a>
+      <button id="mob-draft-btn" type="button" class="rounded-lg border border-[#0F2537] bg-white px-3 py-2 text-xs font-bold text-[#0F2537] whitespace-nowrap cursor-pointer">
+        Free Draft
+      </button>
+      <button id="mob-pro-btn" type="button" class="flex-1 rounded-lg bg-[#B45309] px-3 py-2 text-xs font-bold text-white text-center cursor-pointer truncate">
+        Clean 3-in-1 PDF ({SITE.priceDisplay}) →
+      </button>
+    </div>
+  </div>
+
+  <!-- Unlock Modal -->
+  <div id="unlock-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0F2537]/65 p-3 sm:p-5 overflow-y-auto">
+    <div class="w-full max-w-2xl rounded-2xl bg-white border border-[#E5DFD3] shadow-2xl overflow-hidden my-auto">
+      <div class="bg-[#0F2537] text-white px-5 py-4 flex items-center justify-between border-b-4 border-[#B45309]">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-widest text-amber-300">One-Time {SITE.priceDisplay} • Save $453/yr vs $39/mo</p>
+          <h3 class="font-serif-legal text-xl font-bold">Unlock 3-in-1 Closing-Day PDF Pack</h3>
+        </div>
+        <button id="close-unlock-modal" type="button" class="rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-1 text-sm font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid sm:grid-cols-2 gap-3.5 text-xs">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 relative overflow-hidden">
+            <span class="inline-block rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700 mb-2">Free Watermarked Draft</span>
+            <div class="rounded bg-white border border-slate-200 p-2.5 text-[10px] relative">
+              <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <span class="rotate-[-24deg] text-sm font-black text-red-500/35 tracking-widest">SAMPLE DRAFT</span>
+              </div>
+              <p class="font-bold text-[#0F2537] truncate" id="cmp-title-a">CALIFORNIA BILL OF SALE</p>
+              <p class="text-slate-600 truncate" id="cmp-veh-a">2019 Toyota RAV4</p>
+              <p class="font-mono text-slate-500 truncate" id="cmp-price-a">$21,500.00</p>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">Diagonal watermark + promo footer</p>
+          </div>
+
+          <div class="rounded-xl border-2 border-emerald-500 bg-emerald-50/40 p-3">
+            <span class="inline-block rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white mb-2">3-in-1 Clean Pack ({SITE.priceDisplay} Once)</span>
+            <div class="rounded bg-white border border-emerald-200 p-2.5 text-[10px]">
+              <p class="font-bold text-[#0F2537] truncate" id="cmp-title-b">CALIFORNIA BILL OF SALE</p>
+              <p class="text-slate-700 truncate" id="cmp-veh-b">2019 Toyota RAV4</p>
+              <p class="font-mono text-emerald-800 font-bold truncate" id="cmp-price-b">$21,500.00 • 3-IN-1 PACK</p>
+            </div>
+            <ul class="text-[11px] text-emerald-950 mt-2 space-y-0.5 font-medium">
+              <li>✓ Clean Buyer + Seller Dual Copy (0 watermark)</li>
+              <li>✓ State DMV Liability &amp; Plate Action Sheet</li>
+              <li>✓ Optional Deposit Receipt, Notary + LA Witnesses, EN/ES</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Zero-Anxiety Guarantee Strip -->
+        <div class="rounded-xl border border-amber-300 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+          <span><strong>Typo at the bank?</strong> Edit &amp; re-download <strong>unlimited clean PDFs</strong> with your unlock code — <strong>$0 extra</strong>.</span>
+          <span class="font-bold text-emerald-800">30-Day Refund Guarantee</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            id="modal-checkout-link"
+            href="https://www.creem.io/payment/prod_6sDMzvONRCJmGNAyu1kEXE"
+            target="_blank"
+            rel="noopener"
+            class="flex-1 min-w-[220px] text-center rounded-xl bg-[#B45309] hover:bg-[#92400E] px-5 py-3 text-sm font-bold text-white shadow-sm transition"
+          >
+            Pay {SITE.priceDisplay} One-Time &amp; Get Unlock Code →
+          </a>
+          <button
+            id="btn-sample-demo-pdf"
+            type="button"
+            class="rounded-xl border border-[#D6CFC2] bg-[#FAF8F4] hover:bg-[#F3EFE6] px-4 py-3 text-xs font-bold text-[#0F2537] cursor-pointer"
+          >
+            Free Clean Sample Demo PDF
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#4B5E6F]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="rounded border border-[#D6CFC2] bg-[#FAF8F4] px-2 py-0.5 font-bold text-[#0F2537]">Visa</span>
+            <span class="rounded border border-[#D6CFC2] bg-[#FAF8F4] px-2 py-0.5 font-bold text-[#0F2537]">Mastercard</span>
+            <span class="rounded border border-[#D6CFC2] bg-[#FAF8F4] px-2 py-0.5 font-bold text-[#0F2537]">Apple Pay</span>
+            <span class="rounded border border-[#D6CFC2] bg-[#FAF8F4] px-2 py-0.5 font-bold text-[#0F2537]">PayPal</span>
+            <span>Encrypted checkout · code emailed in ~10s</span>
+          </div>
+        </div>
+
+        <div id="unlock-entry-box" class="border-t border-[#E5DFD3] pt-4 space-y-2.5 transition rounded-xl">
+          <div id="waiting-payment-banner" class="hidden rounded-lg bg-emerald-50 border border-emerald-300 px-3 py-2 text-xs text-emerald-900">
+            <strong>Checkout opened in a new tab.</strong> Once paid, paste your Unlock Code from email below to immediately download your watermark-free 3-in-1 PDF Pack.
+          </div>
+          <p class="text-xs font-bold text-[#0F2537]">Already purchased? Enter your Unlock Code</p>
+          <form id="unlock-code-form" class="flex flex-wrap gap-2">
+            <input
+              id="unlock-code-input"
+              type="text"
+              placeholder="e.g. CB-XXXX-XXXX"
+              class="flex-1 min-w-[180px] rounded-lg border border-[#D6CFC2] px-3 py-2 text-sm font-mono uppercase"
+              required
+            />
+            <button id="unlock-code-btn" type="submit" class="rounded-lg bg-[#0F2537] px-4 py-2 text-xs font-bold text-white hover:bg-[#193A56] cursor-pointer">
+              Activate &amp; Download Clean PDF
+            </button>
+          </form>
+          <p id="unlock-msg" class="text-xs hidden"></p>
+
+          <details class="text-xs text-[#4B5E6F] pt-1">
+            <summary class="cursor-pointer font-semibold hover:text-[#0F2537]">Lost your unlock code? Resend to purchase email</summary>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <input id="resend-email-input" type="email" placeholder="Purchase email address" class="flex-1 rounded-lg border border-[#D6CFC2] px-3 py-1.5 text-xs" />
+              <button id="resend-code-btn" type="button" class="rounded-lg border border-[#0F2537] px-3 py-1.5 text-xs font-bold text-[#0F2537] cursor-pointer">Resend Code</button>
+            </div>
+            <p id="resend-msg" class="text-xs mt-1 hidden"></p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { STATE_BY_CODE } from '../data/states';
+    import { SALE_TYPE_BY_ID } from '../data/saleTypes';
+    import { decodeVin } from '../lib/vin';
+    import {
+      generateBillOfSalePdf,
+      numberToUsdWords,
+      getJurisdictionTerm,
+      formatLegalDateTime,
+      formatOdometerDisplay,
+      SAMPLE_DEMO_PAYLOAD,
+      type BillOfSalePayload,
+      type TitleStatus,
+    } from '../lib/pdfGenerator';
+
+    const STORAGE_KEY = 'cb_draft_v3';
+    const PRO_KEY = 'cb_pro_code';
+
+    // Localized sample locations so clicking "Fill State Sample" never leaks California addresses onto LA/TX/NY!
+    const STATE_SAMPLE_LOCS: Record<string, { juris: string; sAddr: string; bAddr: string; phoneA: string; phoneB: string }> = {
+      CA: { juris: 'Orange County', sAddr: '1428 Harbor Ridge Rd, Costa Mesa, CA 92626', bAddr: '892 Sycamore Ave, Irvine, CA 92604', phoneA: '(714) 555-0192', phoneB: '(949) 555-0148' },
+      TX: { juris: 'Travis County', sAddr: '4112 Burnet Rd, Austin, TX 78756', bAddr: '2209 South Congress Ave, Austin, TX 78704', phoneA: '(512) 555-0144', phoneB: '(512) 555-0187' },
+      FL: { juris: 'Hillsborough County', sAddr: '3814 Bayshore Blvd, Tampa, FL 33611', bAddr: '1905 West Kennedy Blvd, Tampa, FL 33606', phoneA: '(813) 555-0132', phoneB: '(813) 555-0176' },
+      NY: { juris: 'Nassau County', sAddr: '214 Franklin Ave, Garden City, NY 11530', bAddr: '842 Jericho Tpke, Mineola, NY 11501', phoneA: '(516) 555-0128', phoneB: '(516) 555-0194' },
+      LA: { juris: 'Orleans Parish', sAddr: '2418 Magazine St, New Orleans, LA 70130', bAddr: '1530 Veterans Memorial Blvd, Metairie, LA 70005', phoneA: '(504) 555-0162', phoneB: '(504) 555-0119' },
+      OH: { juris: 'Franklin County', sAddr: '1840 North High St, Columbus, OH 43201', bAddr: '592 West Bridge St, Dublin, OH 43017', phoneA: '(614) 555-0151', phoneB: '(614) 555-0183' },
+      PA: { juris: 'Montgomery County', sAddr: '710 Lancaster Ave, Bryn Mawr, PA 19010', bAddr: '1422 Dekalb Pike, Blue Bell, PA 19422', phoneA: '(610) 555-0140', phoneB: '(215) 555-0177' },
+      IL: { juris: 'DuPage County', sAddr: '618 South Main St, Naperville, IL 60540', bAddr: '1245 Butterfield Rd, Downers Grove, IL 60515', phoneA: '(630) 555-0124', phoneB: '(630) 555-0191' },
+      GA: { juris: 'Fulton County', sAddr: '1480 Peachtree St NE, Atlanta, GA 30309', bAddr: '825 Holcomb Bridge Rd, Roswell, GA 30076', phoneA: '(404) 555-0166', phoneB: '(770) 555-0138' },
+      NC: { juris: 'Wake County', sAddr: '2108 Hillsborough St, Raleigh, NC 27607', bAddr: '940 Kildaire Farm Rd, Cary, NC 27511', phoneA: '(919) 555-0155', phoneB: '(919) 555-0129' },
+      WA: { juris: 'King County', sAddr: '4512 Wallingford Ave N, Seattle, WA 98103', bAddr: '10820 NE 8th St, Bellevue, WA 98004', phoneA: '(206) 555-0172', phoneB: '(425) 555-0149' },
+      AZ: { juris: 'Maricopa County', sAddr: '3214 E Camelback Rd, Phoenix, AZ 85018', bAddr: '7420 E McDowell Rd, Scottsdale, AZ 85257', phoneA: '(602) 555-0135', phoneB: '(480) 555-0188' },
+      MD: { juris: 'Montgomery County', sAddr: '7920 Woodmont Ave, Bethesda, MD 20814', bAddr: '1150 Rockville Pike, Rockville, MD 20852', phoneA: '(301) 555-0141', phoneB: '(301) 555-0179' },
+      NJ: { juris: 'Bergen County', sAddr: '312 East Ridgewood Ave, Ridgewood, NJ 07450', bAddr: '485 Route 17 South, Paramus, NJ 07652', phoneA: '(201) 555-0163', phoneB: '(201) 555-0127' },
+      CO: { juris: 'Denver County', sAddr: '2840 East Colfax Ave, Denver, CO 80206', bAddr: '1510 Pearl St, Boulder, CO 80302', phoneA: '(303) 555-0190', phoneB: '(720) 555-0154' },
+      AK: { juris: 'Anchorage Borough', sAddr: '1420 West Northern Lights Blvd, Anchorage, AK 99503', bAddr: '3810 Old Seward Hwy, Anchorage, AK 99503', phoneA: '(907) 555-0147', phoneB: '(907) 555-0182' },
+      DC: { juris: 'District of Columbia', sAddr: '1620 Connecticut Ave NW, Washington, DC 20009', bAddr: '2415 Wisconsin Ave NW, Washington, DC 20007', phoneA: '(202) 555-0133', phoneB: '(202) 555-0174' },
+    };
+
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const fState = $<HTMLSelectElement>('f-state');
+    const fType = $<HTMLSelectElement>('f-type');
+    const fDate = $<HTMLInputElement>('f-date');
+    const fTime = $<HTMLInputElement>('f-time');
+    const fCounty = $<HTMLInputElement>('f-county');
+    const fSellerName = $<HTMLInputElement>('f-seller-name');
+    const fCoSellerName = $<HTMLInputElement>('f-coseller-name');
+    const fSellerAddr = $<HTMLInputElement>('f-seller-addr');
+    const fSellerPhone = $<HTMLInputElement>('f-seller-phone');
+    const fSellerId = $<HTMLInputElement>('f-seller-id');
+    const fBuyerName = $<HTMLInputElement>('f-buyer-name');
+    const fBuyerAddr = $<HTMLInputElement>('f-buyer-addr');
+    const fBuyerPhone = $<HTMLInputElement>('f-buyer-phone');
+    const fBuyerId = $<HTMLInputElement>('f-buyer-id');
+    const fYear = $<HTMLInputElement>('f-year');
+    const fMake = $<HTMLInputElement>('f-make');
+    const fModel = $<HTMLInputElement>('f-model');
+    const fColor = $<HTMLInputElement>('f-color');
+    const fIdentifier = $<HTMLInputElement>('f-identifier');
+    const fTitleNo = $<HTMLInputElement>('f-title-no');
+    const fTitleStatus = $<HTMLSelectElement>('f-title-status');
+    const fOdometer = $<HTMLInputElement>('f-odometer');
+    const fOdomStatus = $<HTMLSelectElement>('f-odom-status');
+    const fPrice = $<HTMLInputElement>('f-price');
+    const fPayment = $<HTMLInputElement>('f-payment');
+    const fAsIs = $<HTMLInputElement>('f-as-is');
+    const fNoLien = $<HTMLInputElement>('f-no-lien');
+    const fIncOdom = $<HTMLInputElement>('f-inc-odom');
+    const fIncNotary = $<HTMLInputElement>('f-inc-notary');
+    const fIncWitnesses = $<HTMLInputElement>('f-inc-witnesses');
+    const fDualCopy = $<HTMLInputElement>('f-dual-copy');
+    const fIncChecklist = $<HTMLInputElement>('f-inc-checklist');
+    const fIncDeposit = $<HTMLInputElement>('f-inc-deposit');
+    const fDepAmt = $<HTMLInputElement>('f-dep-amt');
+    const fDepDue = $<HTMLInputElement>('f-dep-due');
+    const fNotes = $<HTMLTextAreaElement>('f-notes');
+
+    let currentLang: 'en' | 'es' = 'en';
+    let isProUnlocked = false;
+    let isBlankMode = false;
+    let checkoutUrl = '';
+
+    function trackEvent(type: string, meta = '') {
+      try {
+        if ((window as any).__mfIsAdmin) return;
+        try {
+          (window as any).posthog?.capture?.(`mf_${type}`, { meta, path: location.pathname });
+        } catch {}
+        const body = JSON.stringify({
+          type,
+          path: location.pathname,
+          meta,
+          referrer: (window as any).__mfAttr || (window as any).__mfExtRef || '',
+          sid: (window as any).__mfSid || '',
+        });
+        const sent =
+          typeof navigator !== 'undefined' &&
+          typeof navigator.sendBeacon === 'function' &&
+          navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' }));
+        if (!sent) {
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body,
+          }).catch(() => {});
+        }
+      } catch {}
+    }
+
+    function getPayload(): BillOfSalePayload {
+      return {
+        stateCode: fState.value || 'CA',
+        saleType: fType.value || 'car',
+        lang: currentLang,
+        saleDate: fDate.value,
+        saleTime: fTime.value,
+        county: fCounty.value,
+        sellerName: fSellerName.value,
+        coSellerName: fCoSellerName.value,
+        sellerAddress: fSellerAddr.value,
+        sellerPhone: fSellerPhone.value,
+        sellerId: fSellerId.value,
+        buyerName: fBuyerName.value,
+        buyerAddress: fBuyerAddr.value,
+        buyerPhone: fBuyerPhone.value,
+        buyerId: fBuyerId.value,
+        year: fYear.value,
+        make: fMake.value,
+        model: fModel.value,
+        bodyColor: fColor.value,
+        identifier: fIdentifier.value.toUpperCase(),
+        titleNumber: fTitleNo.value,
+        titleStatus: (fTitleStatus.value as TitleStatus) || 'clean',
+        odometer: fOdometer.value,
+        odometerStatus: (fOdomStatus.value as any) || 'actual',
+        price: fPrice.value,
+        paymentMethod: fPayment.value,
+        asIs: fAsIs.checked,
+        noLienWarranty: fNoLien.checked,
+        includeOdometerBlock: fIncOdom.checked,
+        includeNotaryBlock: fIncNotary.checked,
+        includeWitnesses: fIncWitnesses.checked,
+        dualCopy: fDualCopy.checked,
+        includeClosingChecklist: fIncChecklist.checked,
+        includeDepositReceipt: fIncDeposit.checked,
+        depositAmount: fDepAmt.value,
+        balanceDueDate: fDepDue.value,
+        conditionNotes: fNotes.value,
+        blankMode: isBlankMode,
+      };
+    }
+
+    function applyPayload(p: Partial<BillOfSalePayload>) {
+      if (p.stateCode && STATE_BY_CODE[p.stateCode]) fState.value = p.stateCode;
+      if (p.saleType && SALE_TYPE_BY_ID[p.saleType]) fType.value = p.saleType;
+      if (p.lang === 'es' || p.lang === 'en') setLang(p.lang, false);
+      if (p.saleDate !== undefined) fDate.value = p.saleDate;
+      if (p.saleTime !== undefined) fTime.value = p.saleTime;
+      if (p.county !== undefined) fCounty.value = p.county;
+      if (p.sellerName !== undefined) fSellerName.value = p.sellerName;
+      if (p.coSellerName !== undefined) fCoSellerName.value = p.coSellerName;
+      if (p.sellerAddress !== undefined) fSellerAddr.value = p.sellerAddress;
+      if (p.sellerPhone !== undefined) fSellerPhone.value = p.sellerPhone;
+      if (p.sellerId !== undefined) fSellerId.value = p.sellerId;
+      if (p.buyerName !== undefined) fBuyerName.value = p.buyerName;
+      if (p.buyerAddress !== undefined) fBuyerAddr.value = p.buyerAddress;
+      if (p.buyerPhone !== undefined) fBuyerPhone.value = p.buyerPhone;
+      if (p.buyerId !== undefined) fBuyerId.value = p.buyerId;
+      if (p.year !== undefined) fYear.value = p.year;
+      if (p.make !== undefined) fMake.value = p.make;
+      if (p.model !== undefined) fModel.value = p.model;
+      if (p.bodyColor !== undefined) fColor.value = p.bodyColor;
+      if (p.identifier !== undefined) fIdentifier.value = p.identifier;
+      if (p.titleNumber !== undefined) fTitleNo.value = p.titleNumber;
+      if (p.titleStatus) fTitleStatus.value = p.titleStatus;
+      if (p.odometer !== undefined) fOdometer.value = p.odometer;
+      if (p.odometerStatus !== undefined) fOdomStatus.value = p.odometerStatus;
+      if (p.price !== undefined) fPrice.value = p.price;
+      if (p.paymentMethod !== undefined) fPayment.value = p.paymentMethod;
+      if (p.asIs !== undefined) fAsIs.checked = p.asIs;
+      if (p.noLienWarranty !== undefined) fNoLien.checked = p.noLienWarranty;
+      if (p.includeOdometerBlock !== undefined) fIncOdom.checked = p.includeOdometerBlock;
+      if (p.includeNotaryBlock !== undefined) fIncNotary.checked = p.includeNotaryBlock;
+      if (p.includeWitnesses !== undefined) fIncWitnesses.checked = p.includeWitnesses;
+      if (p.dualCopy !== undefined) fDualCopy.checked = p.dualCopy;
+      if (p.includeClosingChecklist !== undefined) fIncChecklist.checked = p.includeClosingChecklist;
+      if (p.includeDepositReceipt !== undefined) fIncDeposit.checked = p.includeDepositReceipt;
+      if (p.depositAmount !== undefined) fDepAmt.value = p.depositAmount;
+      if (p.balanceDueDate !== undefined) fDepDue.value = p.balanceDueDate;
+      if (p.conditionNotes !== undefined) fNotes.value = p.conditionNotes;
+    }
+
+    function applyUiLanguage(lang: 'en' | 'es') {
+      const es = lang === 'es';
+      $('ui-eyebrow').textContent = es
+        ? '100% Privado en tu Navegador • Sin Cuenta • 50 Estados + D.C.'
+        : '100% Browser-Local • Zero Account • 50 States + D.C.';
+      $('ui-h1').textContent = es ? 'Generador de Contrato de Compraventa PDF' : 'Bill of Sale PDF Builder';
+      $('ui-sec1').textContent = es ? '1. Estado, Tipo de Bien e Idioma' : '1. State, Asset Type & Language';
+      $('ui-sec2').textContent = es ? '2. Datos Legales del Vendedor y Comprador' : '2. Seller & Buyer Legal Details';
+      $('ui-sec3').textContent = es ? '3. Identificación del Vehículo o Propiedad' : '3. Vehicle / Property Identification';
+      $('ui-sec4').textContent = es ? '4. Precio, Cláusulas y Paquete 3-en-1' : '4. Price, Legal Clauses & 3-in-1 Closing Pack';
+      $('lbl-state').textContent = es ? 'Estado / Jurisdicción' : 'State / Jurisdiction';
+      $('lbl-type').textContent = es ? 'Tipo de Transacción (12 Plantillas)' : 'Transaction Type (12 Presets)';
+      $('lbl-date').textContent = es ? 'Fecha de Venta' : 'Date of Sale';
+      $('lbl-time').textContent = es ? 'Hora de Entrega' : 'Handover Time';
+      $('lbl-seller-box').textContent = es ? 'Vendedor (Titular Actual)' : 'Seller (Current Title Owner)';
+      $('lbl-buyer-box').textContent = es ? 'Comprador (Nuevo Propietario)' : 'Buyer (New Owner)';
+      $('btn-load-sample').textContent = es ? '✨ Cargar Ejemplo Realista' : '✨ Load Realistic Sample';
+      const pillBtn = document.getElementById('btn-load-sample-pill');
+      if (pillBtn) pillBtn.textContent = es ? '✨ Cargar Ejemplo Realista' : '✨ Load Realistic Sample';
+      $('btn-blank-mode').textContent = es ? 'Modo en Blanco (Pluma)' : 'Blank Pen-Fillable';
+      $('btn-copy-link').textContent = es ? 'Compartir Borrador (Comprador/Vendedor)' : 'Share Draft With Buyer/Seller';
+      if (!isProUnlocked) {
+        $('pro-btn-label').textContent = es
+          ? 'Desbloquear Paquete 3-en-1 Limpio ($14.90) →'
+          : 'Unlock 3-in-1 Clean PDF Pack ($14.90) →';
+      }
+      $('btn-export-draft').textContent = es
+        ? 'Descargar Borrador Gratis con Marca de Agua (Sin Cuenta)'
+        : 'Download Free Watermarked Draft PDF (No Account)';
+    }
+
+    function setLang(lang: 'en' | 'es', save = true) {
+      currentLang = lang;
+      document.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
+        const active = btn.dataset.lang === lang;
+        btn.className = active
+          ? 'lang-btn rounded-md px-2.5 py-1 font-bold bg-[#0F2537] text-white cursor-pointer'
+          : 'lang-btn rounded-md px-2.5 py-1 font-semibold text-[#4B5E6F] cursor-pointer';
+      });
+      applyUiLanguage(lang);
+      if (save) syncUI();
+    }
+
+    function setBlankMode(enabled: boolean) {
+      isBlankMode = enabled;
+      $('blank-mode-banner').classList.toggle('hidden', !enabled);
+    }
+
+    function updateStateGuardrails(autoNotary = false) {
+      const st = STATE_BY_CODE[fState.value] || STATE_BY_CODE.CA;
+      $('sg-state-pill').textContent = st.code;
+      $('sg-agency').textContent = `${st.dmvAgency} — ${st.dmvFormNumber}`;
+      $<HTMLAnchorElement>('sg-dmv-link').href = `/states/${st.slug}/`;
+      $('sg-plates').textContent = st.plateRule === 'vehicle' ? 'Plates stay with vehicle' : 'Seller removes plates';
+      $('sg-days').textContent = `${st.transferDays} days to transfer title`;
+      $('sg-notice').textContent = st.sellerNoticeForm;
+
+      const jurisTerm = getJurisdictionTerm(st.code, currentLang);
+      $('lbl-county').textContent = jurisTerm;
+      $('pv-county-lbl').textContent = `${jurisTerm}:`;
+      fCounty.placeholder = st.code === 'LA' ? 'e.g. Orleans Parish' : st.code === 'AK' ? 'e.g. Anchorage Borough' : st.code === 'DC' ? 'District of Columbia' : `e.g. ${STATE_SAMPLE_LOCS[st.code]?.juris || `${st.name} County`}`;
+
+      const np = $('sg-notary-pill');
+      if (st.notaryRequired) {
+        np.textContent = st.code === 'LA' ? '⚠ Notary + 2 Witnesses Required' : '⚠ Notary Required / Advised';
+        np.className = 'rounded-full bg-amber-100 border border-amber-300 px-2.5 py-0.5 text-[11px] font-bold text-amber-900';
+        if (autoNotary) {
+          fIncNotary.checked = true;
+          if (st.code === 'LA') fIncWitnesses.checked = true;
+        }
+      } else {
+        np.textContent = 'Notary Optional';
+        np.className = 'rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600';
+        if (autoNotary && st.code !== 'LA') {
+          fIncWitnesses.checked = false;
+        }
+      }
+    }
+
+    function updateTypeFields() {
+      const preset = SALE_TYPE_BY_ID[fType.value] || SALE_TYPE_BY_ID.car;
+      $('lbl-identifier').textContent = preset.idLabel;
+      fIdentifier.placeholder = preset.idPlaceholder;
+      $('lbl-odometer').textContent = preset.odometerLabel;
+      $('odometer-section').classList.toggle('hidden', !preset.hasOdometer);
+      if (!preset.hasOdometer) fIncOdom.checked = false;
+    }
+
+    function updateVinAndOdomGuardrails() {
+      const preset = SALE_TYPE_BY_ID[fType.value] || SALE_TYPE_BY_ID.car;
+      const pill = $('vin-status-pill');
+      const fb = $('vin-feedback-line');
+      const odomAlert = $('odom-rule-alert');
+      const rawId = fIdentifier.value.trim();
+
+      if (preset.showVinValidator && rawId.length > 0) {
+        const res = decodeVin(rawId);
+        pill.classList.remove('hidden');
+        if (res.checkDigitValid) {
+          pill.textContent = `✓ Valid ISO-3779 VIN (${res.modelYear || ''})`;
+          pill.className = 'rounded-full bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800';
+          fb.textContent = res.summary;
+          fb.className = 'text-[11px] text-emerald-800 font-medium -mt-2';
+          if (res.modelYear && !fYear.value) fYear.value = String(res.modelYear);
+        } else if (res.isLengthValid) {
+          pill.textContent = '✗ Check-Digit Mismatch';
+          pill.className = 'rounded-full bg-red-100 border border-red-300 px-2.5 py-0.5 text-[11px] font-bold text-red-800';
+          fb.textContent = res.summary;
+          fb.className = 'text-[11px] text-red-700 font-semibold -mt-2';
+        } else {
+          pill.textContent = `${res.cleaned.length}/17 chars`;
+          pill.className = 'rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900';
+          fb.textContent = res.summary;
+          fb.className = 'text-[11px] text-amber-800 -mt-2';
+        }
+      } else {
+        pill.classList.add('hidden');
+        fb.textContent = preset.showVinValidator
+          ? 'Offline ISO-3779 check-digit validation catches 0/O and 1/I typos before you print.'
+          : 'Enter Hull ID (HIN) or manufacturer serial number if applicable.';
+        fb.className = 'text-[11px] text-[#4B5E6F] -mt-2';
+      }
+
+      const yr = Number(fYear.value);
+      if (preset.hasOdometer && preset.showVinValidator && yr >= 1950 && yr <= 2030) {
+        odomAlert.classList.remove('hidden');
+        if (yr >= 2011) {
+          odomAlert.className = 'rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950';
+          odomAlert.textContent = `Federal 20-Year Rule (49 CFR § 580.17): Model Year ${yr} REQUIRES a signed Odometer Disclosure Statement until ${yr + 20}.`;
+        } else {
+          odomAlert.className = 'rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700';
+          odomAlert.textContent = `Model Year ${yr} (2010 or older) is federally EXEMPT from mandatory odometer disclosure, though recording mileage is still helpful.`;
+        }
+      } else {
+        odomAlert.classList.add('hidden');
+      }
+    }
+
+    function updatePreExportCheck(p: BillOfSalePayload) {
+      const st = STATE_BY_CODE[p.stateCode] || STATE_BY_CODE.CA;
+      const preset = SALE_TYPE_BY_ID[p.saleType] || SALE_TYPE_BY_ID.car;
+      const items: { ok: boolean; label: string }[] = [];
+
+      if (p.blankMode) {
+        items.push({ ok: true, label: 'Blank Pen-Fillable Mode' });
+      } else {
+        if (preset.showVinValidator && p.identifier.trim()) {
+          const v = decodeVin(p.identifier);
+          items.push({ ok: v.checkDigitValid, label: v.checkDigitValid ? 'VIN Valid' : 'Check VIN typo' });
+        } else if (preset.showVinValidator) {
+          items.push({ ok: false, label: 'VIN blank (write-in)' });
+        }
+        const yr = Number(p.year);
+        if (preset.hasOdometer && yr >= 2011) {
+          items.push({ ok: p.includeOdometerBlock, label: p.includeOdometerBlock ? '49 CFR Odometer ON' : 'Enable 2011+ Odometer' });
+        }
+      }
+      if (st.notaryRequired) {
+        items.push({
+          ok: p.includeNotaryBlock && (st.code !== 'LA' || Boolean(p.includeWitnesses)),
+          label: p.includeNotaryBlock ? (st.code === 'LA' ? 'LA Notary + 2 Witnesses' : `${st.code} Notary ON`) : `Enable ${st.code} Notary`,
+        });
+      }
+      items.push({ ok: true, label: p.dualCopy ? 'Buyer+Seller 2-Copy' : 'Single Copy' });
+
+      const container = $('pec-list');
+      container.innerHTML = items
+        .map((it) => `<span class="${it.ok ? 'text-emerald-800 font-semibold' : 'text-amber-800 font-bold'}">${it.ok ? '✓' : '⚠'} ${it.label}</span>`)
+        .join('');
+    }
+
+    function buildShareUrl(): string {
+      const p = getPayload();
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(p))));
+      return `${location.origin}/builder/#c=${encodeURIComponent(b64)}`;
+    }
+
+    function syncUI() {
+      const p = getPayload();
+      const st = STATE_BY_CODE[p.stateCode] || STATE_BY_CODE.CA;
+      const preset = SALE_TYPE_BY_ID[p.saleType] || SALE_TYPE_BY_ID.car;
+      const jurisTerm = getJurisdictionTerm(st.code, p.lang);
+
+      $('deposit-fields').classList.toggle('hidden', !p.includeDepositReceipt);
+      $('lbl-county').textContent = jurisTerm;
+      $('pv-county-lbl').textContent = `${jurisTerm}:`;
+
+      const pageCount = (p.dualCopy ? 2 : 1) + (p.includeDepositReceipt ? 1 : 0) + (p.includeClosingChecklist ? 1 : 0);
+      $('pack-pages-badge').textContent = `${pageCount}-Page Pack • 300-DPI US Letter`;
+
+      const docTitle = p.lang === 'es' ? `${st.name.toUpperCase()} CONTRATO DE COMPRAVENTA` : `${st.name.toUpperCase()} BILL OF SALE`;
+      $('pv-title').textContent = docTitle;
+      $('pv-sub').textContent = `${preset.shortName} • ${st.dmvAgency} (${st.dmvFormNumber})`;
+      $('pv-copy-badge').textContent = p.dualCopy ? (p.lang === 'es' ? 'COPIA DOBLE' : 'BUYER + SELLER') : 'SINGLE COPY';
+      $('pv-date').textContent = p.blankMode ? '____ / ____ / 20____' : formatLegalDateTime(p.saleDate, p.saleTime, p.lang);
+      $('pv-county').textContent = p.blankMode ? `________, ${st.code}` : p.county ? `${p.county}, ${st.code}` : st.code;
+      $('pv-seller').textContent = p.blankMode ? '________________________' : p.sellerName || 'Seller Full Legal Name';
+      const coEl = $('pv-coseller');
+      if (!p.blankMode && p.coSellerName.trim()) {
+        coEl.textContent = `& ${p.coSellerName.trim()}`;
+        coEl.classList.remove('hidden');
+      } else {
+        coEl.classList.add('hidden');
+      }
+      $('pv-seller-addr').textContent = p.blankMode ? '________________________' : p.sellerAddress || 'Seller Address';
+      $('pv-buyer').textContent = p.blankMode ? '________________________' : p.buyerName || 'Buyer Full Legal Name';
+      $('pv-buyer-addr').textContent = p.blankMode ? '________________________' : p.buyerAddress || 'Buyer Address';
+      const vehSummary = p.blankMode
+        ? `${preset.shortName} (Pen-Fillable)`
+        : [p.year, p.make, p.model].filter(Boolean).join(' ') || `${preset.shortName} Description`;
+      $('pv-vehicle').textContent = vehSummary + (!p.blankMode && p.bodyColor ? ` (${p.bodyColor})` : '');
+      $('pv-vin').textContent = p.blankMode ? '_________________' : p.identifier || '—';
+      $('pv-odom').textContent = preset.hasOdometer
+        ? (p.blankMode ? '________' : formatOdometerDisplay(p.odometer, preset.odometerLabel, p.lang) || '—')
+        : 'N/A';
+
+      const tsMap: Record<TitleStatus, string> = {
+        clean: 'Clean Title',
+        salvage: '⚠ Salvage Title',
+        rebuilt: '⚠ Rebuilt Title',
+        duplicate: 'Duplicate Title',
+        no_title: 'No Title',
+      };
+      const tsEl = $('pv-title-status');
+      const tsVal = p.titleStatus || 'clean';
+      tsEl.textContent = tsMap[tsVal];
+      tsEl.className = tsVal === 'salvage' || tsVal === 'rebuilt'
+        ? 'rounded bg-amber-100 px-1.5 py-0.5 text-[8.5px] font-bold text-amber-900'
+        : 'rounded bg-slate-100 px-1.5 py-0.5 text-[8.5px] font-bold text-[#0F2537]';
+
+      const cleanPrice = p.price.replace(/[^0-9.]/g, '');
+      const priceDisp = p.blankMode
+        ? '$____________'
+        : cleanPrice === ''
+          ? '$—'
+          : Number(cleanPrice) === 0
+            ? '$0.00 (Family Gift)'
+            : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(cleanPrice));
+      $('pv-price').textContent = priceDisp;
+      const words = p.blankMode ? '' : numberToUsdWords(p.price);
+      const pwHint = $('price-words-hint');
+      const pvWords = $('pv-price-words');
+      if (words) {
+        pwHint.textContent = `Printed in words: ${words}`;
+        pwHint.classList.remove('hidden');
+        pvWords.textContent = words;
+        pvWords.classList.remove('hidden');
+      } else {
+        pwHint.classList.add('hidden');
+        pvWords.classList.add('hidden');
+      }
+      $('pv-payment').textContent = p.blankMode ? '________' : p.paymentMethod || 'Payment Method';
+
+      const showWitnesses = Boolean((p.includeNotaryBlock && st.code === 'LA') || p.includeWitnesses);
+      $('pv-chip-asis').classList.toggle('hidden', !p.asIs);
+      $('pv-chip-lien').classList.toggle('hidden', !p.noLienWarranty);
+      $('pv-chip-odom').classList.toggle('hidden', !(p.includeOdometerBlock && preset.hasOdometer));
+      $('pv-chip-notary').classList.toggle('hidden', !p.includeNotaryBlock);
+      $('pv-chip-witness').classList.toggle('hidden', !showWitnesses);
+      $('pv-witness-preview').classList.toggle('hidden', !showWitnesses);
+      $('pv-notary-preview').classList.toggle('hidden', !p.includeNotaryBlock);
+      $('pv-notary-venue').textContent = `Notary Acknowledgment (${st.name} • ${jurisTerm})`;
+      $('pv-chip-dep').classList.toggle('hidden', !p.includeDepositReceipt);
+      $('pv-chip-chk').classList.toggle('hidden', !p.includeClosingChecklist);
+
+      $('cmp-title-a').textContent = docTitle;
+      $('cmp-title-b').textContent = docTitle;
+      $('cmp-veh-a').textContent = vehSummary;
+      $('cmp-veh-b').textContent = vehSummary;
+      $('cmp-price-a').textContent = priceDisp;
+      $('cmp-price-b').textContent = `${priceDisp} • ${pageCount}-PAGE PACK`;
+
+      // Live SMS share link for bilateral review
+      const smsMsg = encodeURIComponent(`Please verify our ${st.code} Bill of Sale draft (VIN, mileage & price) before meeting: ${buildShareUrl()}`);
+      $<HTMLAnchorElement>('btn-sms-link').href = `sms:?&body=${smsMsg}`;
+
+      updateVinAndOdomGuardrails();
+      updatePreExportCheck(p);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+      } catch {}
+    }
+
+    function markProUnlocked(code: string) {
+      isProUnlocked = true;
+      try {
+        localStorage.setItem(PRO_KEY, code);
+      } catch {}
+      $('pro-badge').classList.remove('hidden');
+      $('pro-btn-label').textContent = 'Download Clean 3-in-1 PDF Pack →';
+      $('mob-pro-btn').textContent = 'Download Clean PDF →';
+      $('paid-banner').classList.add('hidden');
+    }
+
+    function openUnlockModal() {
+      syncUI();
+      const modal = $('unlock-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      trackEvent('modal_open', `${fState.value}:${fType.value}`);
+    }
+
+    function closeUnlockModal() {
+      const modal = $('unlock-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    const typingFields = [
+      fCounty, fSellerName, fCoSellerName, fSellerAddr, fSellerPhone, fSellerId,
+      fBuyerName, fBuyerAddr, fBuyerPhone, fBuyerId, fYear, fMake, fModel, fColor, fIdentifier,
+      fTitleNo, fOdometer, fPrice, fPayment, fDepAmt, fDepDue, fNotes,
+    ];
+    typingFields.forEach((el) => {
+      el.addEventListener('input', () => {
+        if (isBlankMode) setBlankMode(false);
+        syncUI();
+      });
+    });
+
+    [
+      fState, fType, fDate, fTime, fTitleStatus, fOdomStatus, fAsIs, fNoLien,
+      fIncOdom, fIncNotary, fIncWitnesses, fDualCopy, fIncChecklist, fIncDeposit,
+    ].forEach((el) => {
+      el.addEventListener('change', syncUI);
+    });
+
+    fState.addEventListener('change', () => {
+      updateStateGuardrails(true);
+      syncUI();
+    });
+
+    fType.addEventListener('change', () => {
+      updateTypeFields();
+      syncUI();
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.pay-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (isBlankMode) setBlankMode(false);
+        fPayment.value = chip.dataset.pay || '';
+        if (chip.dataset.gift === '1') fPrice.value = '0';
+        syncUI();
+      });
+    });
+
+    $('btn-time-now').addEventListener('click', () => {
+      const d = new Date();
+      fDate.value = d.toISOString().slice(0, 10);
+      fTime.value = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      syncUI();
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setLang((btn.dataset.lang as 'en' | 'es') || 'en', true));
+    });
+
+    const handleLoadSample = () => {
+      setBlankMode(false);
+      const st = STATE_BY_CODE[fState.value] || STATE_BY_CODE.CA;
+      const preset = SALE_TYPE_BY_ID[fType.value] || SALE_TYPE_BY_ID.car;
+      const loc = STATE_SAMPLE_LOCS[st.code] || {
+        juris: st.code === 'LA' ? 'East Baton Rouge Parish' : st.code === 'AK' ? 'Fairbanks North Star Borough' : `${st.name} County`,
+        sAddr: `418 Oak St, ${st.name} ${st.code}`,
+        bAddr: `925 Maple Ave, ${st.name} ${st.code}`,
+        phoneA: '(555) 010-4821',
+        phoneB: '(555) 010-7392',
+      };
+      const today = new Date().toISOString().slice(0, 10);
+      applyPayload({
+        saleDate: today,
+        saleTime: '14:30',
+        county: loc.juris,
+        sellerName: 'David K. Kowalski',
+        coSellerName: '',
+        sellerAddress: loc.sAddr,
+        sellerPhone: loc.phoneA,
+        sellerId: `${st.code} DL #D4829104`,
+        buyerName: 'Maria E. Alvarez',
+        buyerAddress: loc.bAddr,
+        buyerPhone: loc.phoneB,
+        buyerId: `${st.code} DL #F9182301`,
+        year: preset.sample.year,
+        make: preset.sample.make,
+        model: preset.sample.model,
+        bodyColor: preset.sample.bodyColor,
+        identifier: preset.sample.identifier,
+        titleNumber: `${st.code}-84920144`,
+        titleStatus: 'clean',
+        odometer: preset.sample.odometer,
+        odometerStatus: 'actual',
+        price: preset.sample.price,
+        paymentMethod: preset.sample.paymentMethod,
+        conditionNotes: preset.sample.conditionNotes,
+        asIs: true,
+        noLienWarranty: true,
+        includeOdometerBlock: preset.hasOdometer,
+      });
+      updateTypeFields();
+      syncUI();
+      const qsCopy = document.getElementById('sample-quickstart-copy');
+      if (qsCopy) {
+        qsCopy.innerHTML = `<strong>✓ ${st.name} sample loaded!</strong> Inspect the live preview or download a free draft PDF — edit any field when ready.`;
+      }
+      trackEvent('load_sample', `${st.code}:${fType.value}`);
+    };
+    $('btn-load-sample').addEventListener('click', handleLoadSample);
+    document.getElementById('btn-load-sample-pill')?.addEventListener('click', handleLoadSample);
+    document.getElementById('btn-quick-blank-pdf')?.addEventListener('click', () => {
+      clearAllFields();
+      setBlankMode(true);
+      syncUI();
+      trackEvent('blank_mode', `instant:${fState.value}`);
+      handleDraftExport();
+    });
+
+    const clearAllFields = () => {
+      applyPayload({
+        county: '', sellerName: '', coSellerName: '', sellerAddress: '', sellerPhone: '', sellerId: '',
+        buyerName: '', buyerAddress: '', buyerPhone: '', buyerId: '',
+        year: '', make: '', model: '', bodyColor: '', identifier: '', titleNumber: '', titleStatus: 'clean',
+        odometer: '', price: '', paymentMethod: '', conditionNotes: '', depositAmount: '', balanceDueDate: '',
+      });
+    };
+
+    $('btn-blank-mode').addEventListener('click', () => {
+      clearAllFields();
+      setBlankMode(true);
+      syncUI();
+      trackEvent('blank_mode', fState.value);
+    });
+
+    $('exit-blank-mode').addEventListener('click', () => {
+      setBlankMode(false);
+      syncUI();
+    });
+
+    $('btn-clear-form').addEventListener('click', () => {
+      if (!confirm('Clear all typed buyer, seller, and vehicle details?')) return;
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      setBlankMode(false);
+      clearAllFields();
+      syncUI();
+    });
+
+    $('dismiss-shared-banner').addEventListener('click', () => {
+      $('shared-draft-banner').classList.add('hidden');
+    });
+
+    $('btn-copy-link').addEventListener('click', async () => {
+      const shareUrl = buildShareUrl();
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        const btn = $('btn-copy-link');
+        const orig = btn.textContent;
+        btn.textContent = '✓ Review Link Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 2200);
+        trackEvent('copy_share_link', fState.value);
+      } catch {
+        prompt('Copy your private buyer/seller review link:', shareUrl);
+      }
+    });
+
+    const handleDraftExport = () => {
+      trackEvent('preview_download', `${fState.value}:${fType.value}`);
+      generateBillOfSalePdf(getPayload(), { watermark: true });
+      if (!isProUnlocked) {
+        const card = $('post-draft-card');
+        card.classList.remove('hidden');
+        try {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch {}
+      }
+    };
+
+    const handleProExport = () => {
+      if (isProUnlocked) {
+        trackEvent('print_download', `${fState.value}:${fType.value}`);
+        generateBillOfSalePdf(getPayload(), { watermark: false });
+      } else {
+        openUnlockModal();
+      }
+    };
+
+    $('btn-export-draft').addEventListener('click', handleDraftExport);
+    $('mob-draft-btn').addEventListener('click', handleDraftExport);
+    document.getElementById('btn-finish-draft')?.addEventListener('click', handleDraftExport);
+    $('btn-export-pro').addEventListener('click', handleProExport);
+    $('mob-pro-btn').addEventListener('click', handleProExport);
+    document.getElementById('btn-finish-pro')?.addEventListener('click', handleProExport);
+
+    $('btn-have-code').addEventListener('click', openUnlockModal);
+    $('open-unlock-from-paid').addEventListener('click', openUnlockModal);
+    $('post-draft-unlock').addEventListener('click', openUnlockModal);
+    $('close-unlock-modal').addEventListener('click', closeUnlockModal);
+    $('unlock-modal').addEventListener('click', (e) => {
+      if (e.target === $('unlock-modal')) closeUnlockModal();
+    });
+
+    const downloadCleanDemo = () => {
+      trackEvent('sample_demo_download', fState.value);
+      generateBillOfSalePdf(SAMPLE_DEMO_PAYLOAD, { watermark: false, sampleDemo: true });
+    };
+    $('btn-sample-demo-pdf').addEventListener('click', downloadCleanDemo);
+    $('post-draft-sample').addEventListener('click', downloadCleanDemo);
+
+    $('modal-checkout-link').addEventListener('click', () => {
+      trackEvent('checkout_click', `${fState.value}:${fType.value}`);
+      $('waiting-payment-banner').classList.remove('hidden');
+      const box = $('unlock-entry-box');
+      box.classList.add('ring-2', 'ring-emerald-400', 'bg-emerald-50/40', 'p-3');
+      setTimeout(() => {
+        try { $<HTMLInputElement>('unlock-code-input').focus(); } catch {}
+      }, 300);
+    });
+
+    $('unlock-code-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = $<HTMLInputElement>('unlock-code-input');
+      const msg = $('unlock-msg');
+      const btn = $<HTMLButtonElement>('unlock-code-btn');
+      const code = input.value.trim().toUpperCase();
+      if (!code) return;
+      btn.disabled = true;
+      btn.textContent = 'Verifying…';
+      msg.className = 'text-xs text-[#4B5E6F]';
+      msg.textContent = 'Checking unlock code…';
+      msg.classList.remove('hidden');
+      try {
+        const r = await fetch('/api/unlock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code }),
+        });
+        const d = await r.json();
+        if (r.ok && d.ok) {
+          markProUnlocked(code);
+          msg.className = 'text-xs font-bold text-emerald-700';
+          msg.textContent = '✓ Unlocked! Generating your clean 3-in-1 PDF Pack now…';
+          generateBillOfSalePdf(getPayload(), { watermark: false });
+          trackEvent('print_download', `unlocked:${fState.value}`);
+          setTimeout(closeUnlockModal, 900);
+        } else {
+          msg.className = 'text-xs font-semibold text-red-700';
+          msg.textContent = d.error || 'Code not recognized. Check your purchase email or resend below.';
+        }
+      } catch {
+        msg.className = 'text-xs font-semibold text-red-700';
+        msg.textContent = 'Network error. Please try again.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Activate & Download Clean PDF';
+      }
+    });
+
+    $('resend-code-btn').addEventListener('click', async () => {
+      const email = $<HTMLInputElement>('resend-email-input').value.trim();
+      const msg = $('resend-msg');
+      if (!email) return;
+      msg.className = 'text-xs text-[#4B5E6F] mt-1';
+      msg.textContent = 'Sending…';
+      msg.classList.remove('hidden');
+      try {
+        const r = await fetch('/api/unlock/resend', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const d = await r.json();
+        msg.className = r.ok && d.ok ? 'text-xs text-emerald-700 font-semibold mt-1' : 'text-xs text-red-700 mt-1';
+        msg.textContent = d.message || d.error || (r.ok ? 'Check your email inbox for your unlock code.' : 'Unable to resend right now.');
+      } catch {
+        msg.className = 'text-xs text-red-700 mt-1';
+        msg.textContent = 'Network error.';
+      }
+    });
+
+    $('email-backup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = $<HTMLInputElement>('backup-email').value.trim();
+      const btn = $<HTMLButtonElement>('backup-submit');
+      const status = $('backup-status');
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      status.classList.remove('hidden');
+      status.className = 'text-[11px] mt-1.5 text-[#4B5E6F]';
+      status.textContent = 'Sending private draft link…';
+      try {
+        const preset = SALE_TYPE_BY_ID[fType.value] || SALE_TYPE_BY_ID.car;
+        const r = await fetch('/api/email-backup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            stateCode: fState.value,
+            docType: preset.shortName,
+            shareUrl: buildShareUrl(),
+          }),
+        });
+        const d = await r.json();
+        if (r.ok && d.ok) {
+          status.className = 'text-[11px] mt-1.5 font-semibold text-emerald-700';
+          status.textContent = '✓ Sent! Check your inbox for your private draft link & closing checklist.';
+          trackEvent('email_backup_sent', fState.value);
+        } else {
+          status.className = 'text-[11px] mt-1.5 font-semibold text-red-700';
+          status.textContent = d.error || 'Could not send right now. Use "Share Draft" above instead.';
+        }
+      } catch {
+        status.className = 'text-[11px] mt-1.5 font-semibold text-red-700';
+        status.textContent = 'Network error. Use "Share Draft" above instead.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Email Link';
+      }
+    });
+
+    (function init() {
+      fDate.value = new Date().toISOString().slice(0, 10);
+      let savedObj: Partial<BillOfSalePayload> | null = null;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cb_draft_v2');
+        if (saved) {
+          savedObj = JSON.parse(saved);
+          if (savedObj) applyPayload(savedObj);
+        }
+      } catch {}
+
+      if (location.hash.startsWith('#c=')) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(3))))));
+          applyPayload(decoded);
+          $('shared-draft-banner').classList.remove('hidden');
+        } catch {}
+      }
+
+      const sp = new URLSearchParams(location.search);
+      const qState = (sp.get('state') || '').toUpperCase();
+      const qType = (sp.get('type') || '').toLowerCase();
+      const qLang = (sp.get('lang') || '').toLowerCase();
+      const qVin = (sp.get('vin') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const qYear = (sp.get('year') || '').replace(/[^0-9]/g, '').slice(0, 4);
+      const qMake = (sp.get('make') || '').trim().slice(0, 40);
+      const qPrice = (sp.get('price') || '').replace(/[^0-9.]/g, '').slice(0, 12);
+      if (qState && STATE_BY_CODE[qState]) {
+        // Prevent stale sample California county/addresses from sticking when user navigates to another state page
+        if (savedObj && savedObj.stateCode && savedObj.stateCode !== qState && fSellerName.value === 'David K. Kowalski') {
+          fCounty.value = '';
+          fSellerAddr.value = '';
+          fBuyerAddr.value = '';
+        }
+        fState.value = qState;
+      }
+      if (qType && SALE_TYPE_BY_ID[qType]) fType.value = qType;
+      if (qLang === 'es') setLang('es', false);
+      if (qVin) fIdentifier.value = qVin;
+      if (qYear) fYear.value = qYear;
+      if (qMake) fMake.value = qMake;
+      if (qPrice) fPrice.value = qPrice;
+      if (sp.get('blank') === '1') {
+        clearAllFields();
+        setBlankMode(true);
+      }
+      if (sp.get('paid') === '1') $('paid-banner').classList.remove('hidden');
+
+      try {
+        const savedCode = localStorage.getItem(PRO_KEY);
+        if (savedCode) markProUnlocked(savedCode);
+      } catch {}
+
+      updateStateGuardrails(Boolean(qState));
+      updateTypeFields();
+      syncUI();
+
+      fetch('/api/config')
+        .then((r) => r.json())
+        .then((cfg) => {
+          checkoutUrl = (cfg && (cfg.checkoutUrl || cfg.checkout_url)) || '';
+          const link = $<HTMLAnchorElement>('modal-checkout-link');
+          if (checkoutUrl) link.href = checkoutUrl;
+        })
+        .catch(() => {});
+    })();
+  </script>
+</BaseLayout>

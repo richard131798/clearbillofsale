@@ -1,0 +1,262 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+
+const embedSnippet = `<iframe src="${SITE.url}/calculators/vin-check-digit-decoder/?embed=1" width="100%" height="460" style="border:1px solid #E5DFD3;border-radius:14px;" loading="lazy" title="ISO-3779 VIN Check-Digit Validator"></iframe>`;
+
+const faqs = [
+  {
+    q: 'What does a Position-9 VIN check-digit mismatch mean?',
+    a: 'Every North American post-1981 17-digit VIN computes a mathematical check digit (0–9 or X) at Position 9 using ISO 3779 weighted modulo-11 arithmetic. If Position 9 does not match, at least one character was misread (commonly 0 vs O, 1 vs I, 5 vs S, or 8 vs B)—or the VIN has been altered.',
+  },
+  {
+    q: 'Why does VIN Position 10 determine Federal Odometer Disclosure?',
+    a: 'Position 10 encodes the vehicle Model Year. Under NHTSA 49 CFR § 580.17, Model Year 2011 and newer vehicles require a signed Federal Odometer Disclosure Statement for 20 years (until 2031), whereas Model Year 2010 and older vehicles are federally exempt.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: '17-Digit ISO-3779 VIN Check-Digit Validator & Federal Odometer Checker',
+    url: `${SITE.url}/calculators/vin-check-digit-decoder/`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (Browser-based)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Calculators', item: `${SITE.url}/calculators/` },
+      { '@type': 'ListItem', position: 3, name: 'VIN Check-Digit Validator', item: `${SITE.url}/calculators/vin-check-digit-decoder/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="17-Digit VIN Check-Digit Validator & Decoder | ClearBillOfSale"
+  description="Validate any 17-digit VIN offline using ISO-3779 Position-9 checksum math, decode Model Year & Manufacturer, and check the Federal 20-Year Odometer Disclosure rule."
+  jsonLd={jsonLd}
+>
+  <section id="calc-shell" class="mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <div id="non-embed-head" class="space-y-2">
+      <nav class="text-xs text-[#4B5E6F] flex items-center gap-1.5">
+        <a href="/" class="hover:text-[#0F2537]">Home</a>
+        <span>/</span>
+        <a href="/calculators/" class="hover:text-[#0F2537]">Calculators</a>
+        <span>/</span>
+        <span class="font-semibold text-[#0F2537]">VIN Check-Digit Validator</span>
+      </nav>
+      <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold text-[#0F2537]">
+        17-Digit VIN Check-Digit Validator &amp; Federal Odometer Checker
+      </h1>
+      <p class="text-sm text-[#4B5E6F]">
+        100% browser-local ISO-3779 verification. Catch mistyped characters (like <code>0</code> vs <code>O</code>) before signing your Certificate of Title or Bill of Sale.
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[#E5DFD3] bg-white p-5 sm:p-6 shadow-xs space-y-4">
+      <div>
+        <label for="vin-input" class="block text-xs font-bold uppercase tracking-wider text-[#0F2537] mb-1.5">
+          Enter 17-Digit Vehicle Identification Number (VIN)
+        </label>
+        <div class="flex flex-wrap gap-2">
+          <input
+            id="vin-input"
+            type="text"
+            maxlength="20"
+            placeholder="e.g. 2T3P1RFV1KW014829"
+            class="flex-1 min-w-[220px] rounded-xl border border-[#D6CFC2] px-4 py-3 text-base font-mono uppercase tracking-widest text-[#0F2537]"
+          />
+          <button id="vin-sample-btn" type="button" class="rounded-xl border border-[#D6CFC2] bg-[#FAF8F4] px-3.5 py-2.5 text-xs font-bold text-[#0F2537] hover:bg-[#EFEAE0] cursor-pointer">
+            Try Sample VIN
+          </button>
+          <button id="vin-clear-btn" type="button" class="rounded-xl border border-[#E5DFD3] bg-white px-3 py-2.5 text-xs font-semibold text-[#4B5E6F] hover:text-red-700 cursor-pointer">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div id="vin-result-box" class="hidden rounded-xl border p-4 space-y-3 text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="vr-badge" class="rounded-full px-3 py-1 text-xs font-bold"></span>
+          <span id="vr-check" class="font-mono text-xs text-[#4B5E6F]"></span>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-3 text-xs pt-1">
+          <div class="rounded-lg bg-[#FAF8F4] p-3 border border-[#E5DFD3]">
+            <p class="text-[#4B5E6F] text-[10px] uppercase font-bold">Model Year</p>
+            <p id="vr-year" class="font-bold text-base text-[#0F2537] mt-0.5">—</p>
+          </div>
+          <div class="rounded-lg bg-[#FAF8F4] p-3 border border-[#E5DFD3]">
+            <p class="text-[#4B5E6F] text-[10px] uppercase font-bold">Manufacturer (WMI)</p>
+            <p id="vr-make" class="font-bold text-sm text-[#0F2537] mt-0.5">—</p>
+          </div>
+          <div class="rounded-lg bg-[#FAF8F4] p-3 border border-[#E5DFD3]">
+            <p class="text-[#4B5E6F] text-[10px] uppercase font-bold">Origin Country</p>
+            <p id="vr-country" class="font-bold text-sm text-[#0F2537] mt-0.5">—</p>
+          </div>
+        </div>
+        <div id="vr-odom-box" class="rounded-lg border p-3 text-xs leading-relaxed"></div>
+        <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <a id="vr-builder-link" href="/builder/" target="_top" class="rounded-lg bg-[#B45309] hover:bg-[#92400E] px-4 py-2 text-xs font-bold text-white">
+              Create Bill of Sale With This VIN →
+            </a>
+            <button id="vr-copy-summary" type="button" class="rounded-lg border border-[#0F2537] bg-white px-3 py-2 text-xs font-bold text-[#0F2537] hover:bg-[#FAF8F4] cursor-pointer">
+              Copy Verification Summary
+            </button>
+          </div>
+          <span class="text-[11px] text-[#4B5E6F]">Powered by <a href={SITE.url} target="_top" class="font-semibold underline">ClearBillOfSale.com</a></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="embed-box" class="rounded-2xl border border-[#E5DFD3] bg-white p-5 space-y-5">
+      <div class="space-y-3">
+        <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">How ISO-3779 17-Digit VIN Verification Works</h2>
+        <p class="text-xs text-[#4B5E6F] leading-relaxed">
+          Every on-road motor vehicle manufactured for North America since 1981 uses a standardized 17-character Vehicle Identification Number (49 CFR Part 565). Letters <code>I</code>, <code>O</code>, and <code>Q</code> are strictly prohibited so DMV clerks never confuse them with digits <code>1</code> and <code>0</code>.
+        </p>
+        <div class="overflow-x-auto rounded-xl border border-[#E5DFD3]">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-[#0F2537] text-white">
+              <tr>
+                <th class="p-2.5">VIN Position</th>
+                <th class="p-2.5">Code Section</th>
+                <th class="p-2.5">What It Identifies</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E5DFD3] bg-white">
+              <tr><td class="p-2.5 font-mono font-bold">1 – 3</td><td class="p-2.5 font-semibold">WMI</td><td class="p-2.5">Country of origin (1/4/5 = USA, 2 = Canada, J = Japan, W = Germany) &amp; Manufacturer</td></tr>
+              <tr><td class="p-2.5 font-mono font-bold">4 – 8</td><td class="p-2.5 font-semibold">VDS</td><td class="p-2.5">Vehicle model, body style, restraint system &amp; engine type</td></tr>
+              <tr><td class="p-2.5 font-mono font-bold">9</td><td class="p-2.5 font-semibold">Check Digit</td><td class="p-2.5">Mod-11 weighted mathematical checksum (0–9 or X) catching 99%+ of single-digit typos</td></tr>
+              <tr><td class="p-2.5 font-mono font-bold">10</td><td class="p-2.5 font-semibold">Model Year</td><td class="p-2.5">Determines whether 2011+ Federal 20-Year Odometer Disclosure (49 CFR § 580.17) is mandatory</td></tr>
+              <tr><td class="p-2.5 font-mono font-bold">11 – 17</td><td class="p-2.5 font-semibold">VIS</td><td class="p-2.5">Assembly plant code and unique sequential production serial number</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h2 class="font-serif-legal text-lg font-bold text-[#0F2537] pt-1">Where to Cross-Check the VIN Before Signing</h2>
+        <ul class="list-disc pl-5 text-xs text-[#4B5E6F] space-y-1.5">
+          <li><strong>Driver-Side Dashboard Plate:</strong> Visible through the lower windshield glass—must match all 17 characters on the Certificate of Title.</li>
+          <li><strong>Driver-Side Door Jamb Sticker:</strong> Confirm manufacturing date, GVWR (vehicles &gt;16,000 lbs are odometer-exempt), and matching VIN.</li>
+          <li><strong>Free NICB &amp; NMVTIS Checks:</strong> Before handing over cash, confirm zero active theft reports or undisclosed salvage/flood title brands.</li>
+        </ul>
+        <div class="pt-2 space-y-2">
+          <h2 class="font-serif-legal text-lg font-bold text-[#0F2537]">VIN Validation FAQs</h2>
+          {faqs.map((f) => (
+            <details class="rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] p-3 text-xs">
+              <summary class="cursor-pointer font-bold text-[#0F2537]">{f.q}</summary>
+              <p class="mt-1.5 text-[#4B5E6F] leading-relaxed">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+      <div class="pt-3 border-t border-[#E5DFD3] space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-bold text-[#0F2537]">Embed This Free VIN Validator on Your Auto Blog or Forum</p>
+          <button id="copy-embed-btn" type="button" class="rounded-lg bg-[#0F2537] px-3 py-1.5 text-xs font-bold text-white cursor-pointer">Copy &lt;iframe&gt;</button>
+        </div>
+        <pre class="overflow-x-auto rounded-lg bg-[#FAF8F4] border border-[#E5DFD3] p-3 text-[11px] font-mono text-[#0F2537]">{embedSnippet}</pre>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { decodeVin } from '../../lib/vin';
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('embed') === '1') {
+      document.querySelector('header')?.classList.add('hidden');
+      document.querySelector('footer')?.classList.add('hidden');
+      document.getElementById('non-embed-head')?.classList.add('hidden');
+      document.getElementById('embed-box')?.classList.add('hidden');
+    }
+
+    const input = document.getElementById('vin-input') as HTMLInputElement;
+    const box = document.getElementById('vin-result-box') as HTMLElement;
+    const badge = document.getElementById('vr-badge') as HTMLElement;
+    const check = document.getElementById('vr-check') as HTMLElement;
+    const yr = document.getElementById('vr-year') as HTMLElement;
+    const mk = document.getElementById('vr-make') as HTMLElement;
+    const ct = document.getElementById('vr-country') as HTMLElement;
+    const odom = document.getElementById('vr-odom-box') as HTMLElement;
+    const builderLink = document.getElementById('vr-builder-link') as HTMLAnchorElement;
+    let lastSummary = '';
+
+    function run() {
+      const val = input.value.trim();
+      if (!val) {
+        box.classList.add('hidden');
+        return;
+      }
+      const r = decodeVin(val);
+      box.classList.remove('hidden');
+      if (r.checkDigitValid) {
+        box.className = 'rounded-xl border border-emerald-300 bg-emerald-50/40 p-4 space-y-3 text-sm';
+        badge.className = 'rounded-full bg-emerald-100 border border-emerald-300 px-3 py-1 text-xs font-bold text-emerald-900';
+        badge.textContent = '✓ Valid ISO-3779 VIN Check Digit';
+      } else {
+        box.className = 'rounded-xl border border-red-300 bg-red-50/40 p-4 space-y-3 text-sm';
+        badge.className = 'rounded-full bg-red-100 border border-red-300 px-3 py-1 text-xs font-bold text-red-900';
+        badge.textContent = r.hasForbiddenChars ? '✗ Forbidden Letter (I / O / Q)' : r.isLengthValid ? '✗ Position-9 Checksum Failed' : `Incomplete (${r.cleaned.length}/17)`;
+      }
+      check.textContent = r.isLengthValid ? `Pos 9: "${r.actualCheckDigit}" (expected "${r.expectedCheckDigit}")` : r.summary;
+      yr.textContent = r.modelYear ? String(r.modelYear) : '—';
+      mk.textContent = r.manufacturer || '—';
+      ct.textContent = r.country || '—';
+      odom.textContent = r.odometerExplanation;
+      odom.className =
+        r.odometerMandatory === true
+          ? 'rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 font-medium'
+          : 'rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-700';
+
+      const qs = new URLSearchParams({ type: 'car' });
+      if (r.cleaned) qs.set('vin', r.cleaned);
+      if (r.modelYear) qs.set('year', String(r.modelYear));
+      if (r.manufacturer && !/unknown/i.test(r.manufacturer)) qs.set('make', r.manufacturer.split('/')[0].split('(')[0].trim());
+      builderLink.href = `/builder/?${qs.toString()}`;
+      lastSummary = `VIN ${r.cleaned} — ${r.checkDigitValid ? 'VALID ISO-3779 Check Digit' : 'CHECK FAILED'} | Model Year: ${r.modelYear || 'Unknown'} | Manufacturer: ${r.manufacturer || 'Unknown'} | Odometer Rule: ${r.odometerMandatory ? 'Mandatory (2011+ 20-Yr Rule)' : 'Exempt/N/A'} — Verified at https://clearbillofsale.com/calculators/vin-check-digit-decoder/`;
+    }
+
+    input.addEventListener('input', run);
+    document.getElementById('vin-sample-btn')?.addEventListener('click', () => {
+      input.value = '2T3P1RFV1KW014829';
+      run();
+    });
+    document.getElementById('vin-clear-btn')?.addEventListener('click', () => {
+      input.value = '';
+      run();
+    });
+    document.getElementById('vr-copy-summary')?.addEventListener('click', async () => {
+      if (!lastSummary) return;
+      try {
+        await navigator.clipboard.writeText(lastSummary);
+        const btn = document.getElementById('vr-copy-summary')!;
+        btn.textContent = '✓ Summary Copied!';
+        setTimeout(() => (btn.textContent = 'Copy Verification Summary'), 2000);
+      } catch {}
+    });
+    document.getElementById('copy-embed-btn')?.addEventListener('click', async () => {
+      const code = document.querySelector('#embed-box pre')?.textContent || '';
+      try {
+        await navigator.clipboard.writeText(code);
+        const btn = document.getElementById('copy-embed-btn')!;
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => (btn.textContent = 'Copy <iframe>'), 2000);
+      } catch {}
+    });
+  </script>
+</BaseLayout>

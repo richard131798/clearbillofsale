@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { TOP_ES_STATES } from '../../data/states';
+
+const faqs = [
+  {
+    q: '¿Acepta el DMV un Contrato de Compraventa (Bill of Sale) en español?',
+    a: 'Muchos vendedores y compradores hispanohablantes prefieren leer y revisar todos los términos en español antes de firmar. Si tu oficina local del DMV exige el formulario oficial en inglés para registrar el título, puedes generar primero tu borrador en español para revisar cada dato y luego cambiar a inglés con un clic (incluido en el mismo pago único de $14.90) para imprimir la versión oficial en inglés.',
+  },
+  {
+    q: '¿Necesito tarjeta de crédito o suscripción mensual de $39 para descargar mi PDF?',
+    a: 'No. A diferencia de LawDepot ($39/mes) o eForms ($45/mes), ClearBillOfSale te permite descargar un borrador con marca de agua completamente gratis y sin crear cuenta. Si deseas el paquete limpio 3-en-1 sin marca de agua (Copia Comprador + Copia Vendedor + Hoja del DMV + Recibo de Depósito), es un pago único de $14.90 con ediciones ilimitadas si notas un error en el banco.',
+  },
+  {
+    q: '¿Qué estados exigen notario público al vender un carro particular en 2026?',
+    a: 'Seis estados exigen notarización obligatoria o condicional en el Bill of Sale o declaración de precio: Louisiana (notario + 2 testigos), Maryland (cuando se vende por debajo del valor NADA), Montana, Nebraska, Ohio y West Virginia. Nuestro generador activa automáticamente el bloque de Notario al elegir cualquiera de estos estados.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Español — Bill of Sale', item: `${SITE.url}/es/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang="es"
+  title="Contrato de Compraventa de Auto PDF (50 Estados) | ClearBillOfSale"
+  description="Crea un Contrato de Compraventa (Bill of Sale) de carro, camioneta, bote o remolque en PDF listo para el DMV con verificación VIN, odómetro federal y notario. Sin suscripción."
+  hreflangs={[
+    { lang: 'es', href: `${SITE.url}/es/` },
+    { lang: 'en', href: `${SITE.url}/` },
+    { lang: 'x-default', href: `${SITE.url}/` },
+  ]}
+  jsonLd={jsonLd}
+>
+  <section class="bg-[#0F2537] text-white border-b-4 border-[#B45309]">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 py-12 space-y-5">
+      <span class="inline-block rounded-full bg-amber-500/20 border border-amber-400/40 px-3 py-1 text-xs font-bold text-amber-200">
+        50 ESTADOS EE. UU. · ESPAÑOL E INGLÉS · SIN SUSCRIPCIÓN MENSUAL
+      </span>
+      <h1 class="font-serif-legal text-3xl sm:text-5xl font-bold leading-tight">
+        Contrato de Compraventa de Auto PDF (Bill of Sale) Listo para el DMV
+      </h1>
+      <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+        Genera un <strong class="text-white">Bill of Sale profesional y escrito a máquina</strong> con verificación automática de VIN de 17 dígitos (ISO-3779), monto en letras tipo cheque, declaración federal de odómetro (regla de 20 años para autos 2011+), cláusula "Tal Como Está" (AS-IS) y copia doble (Comprador + Vendedor). 100% privado en tu navegador.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href="/builder/?lang=es" class="rounded-xl bg-[#B45309] hover:bg-[#D97706] px-5 py-3 text-sm font-bold text-white shadow">
+          Crear Contrato PDF en Español →
+        </a>
+        <a href="/builder/?lang=en" class="rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-3 text-sm font-semibold text-white">
+          Crear PDF en Inglés (DMV Oficial)
+        </a>
+        <a href="/builder/?lang=es&blank=1" class="rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-3 text-sm font-semibold text-white">
+          Imprimir En Blanco (A Pluma)
+        </a>
+      </div>
+      <p class="text-xs text-slate-300">
+        Borrador gratis sin registro • Paquete 3-en-1 Limpio (Copia Doble + Hoja DMV + Recibo de Depósito): <strong class="text-amber-300">{SITE.priceDisplay} pago único</strong> con ediciones ilimitadas.
+      </p>
+    </div>
+  </section>
+
+  <!-- 14 States Directory -->
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 py-12 space-y-6">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">14 Estados con Mayor Demanda en Español</p>
+      <h2 class="font-serif-legal text-2xl sm:text-3xl font-bold text-[#0F2537] mt-1">
+        Requisitos del DMV por Estado para Compraventa Privada (2026)
+      </h2>
+      <p class="text-sm text-[#4B5E6F] mt-1.5 max-w-3xl">
+        Consulta el formulario oficial de tu estado, el plazo máximo para transferir el título, la regla de placas y si necesitas Notario Público antes de entregar las llaves o el efectivo.
+      </p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {TOP_ES_STATES.map((s) => (
+        <a href={`/es/states/${s.slug}/`} class="legal-card rounded-xl p-4 block group space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-serif-legal text-lg font-bold text-[#0F2537] group-hover:text-[#B45309]">{s.esName || s.name} ({s.code})</span>
+            <span class="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-[#0F2537]">{s.transferDays} días</span>
+          </div>
+          <p class="text-xs text-[#4B5E6F]">{s.dmvFormNumber}</p>
+          <p class="text-[11px] text-[#4B5E6F]">Placas: {s.plateRule === 'vehicle' ? 'Se quedan en el auto' : 'El vendedor las retira'}</p>
+          <p class="text-[11px] font-bold text-[#B45309]">Ver reglas y crear PDF →</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- What Every DMV Checks Table (Spanish) -->
+  <section class="bg-white border-y border-[#E5DFD3] py-12">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 space-y-5">
+      <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">Qué Revisa el DMV en un Contrato de Compraventa de Auto (2026)</h2>
+      <div class="overflow-x-auto rounded-xl border border-[#E5DFD3]">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead class="bg-[#0F2537] text-white">
+            <tr>
+              <th class="p-3 font-semibold">Dato Obligatorio</th>
+              <th class="p-3 font-semibold">Por Qué Evita Rechazos y Multas</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E5DFD3]">
+            <tr><td class="p-3 font-bold text-[#0F2537]">VIN de 17 Dígitos Verificado</td><td class="p-3 text-[#4B5E6F]">Confundir un <code>0</code> con <code>O</code> o un <code>1</code> con <code>I</code> detiene el trámite del título. Nuestro validador ISO-3779 revisa el dígito de control sin internet.</td></tr>
+            <tr><td class="p-3 font-bold text-[#0F2537]">Precio en Número y en Letras</td><td class="p-3 text-[#4B5E6F]">Imprimir el monto escrito tipo cheque impide alteraciones antes de pagar el impuesto de venta (sales tax) en el DMV.</td></tr>
+            <tr><td class="p-3 font-bold text-[#0F2537]">Fecha y Hora Exacta de Entrega</td><td class="p-3 text-[#4B5E6F]">Protege al vendedor si el comprador cruza peajes (E-ZPass / SunPass / FasTrak / TxTag) o recibe una multa minutos después de salir.</td></tr>
+            <tr><td class="p-3 font-bold text-[#0F2537]">Declaración de Odómetro (2011+)</td><td class="p-3 text-[#4B5E6F]">La ley federal 49 CFR § 580 exige certificar el millaje real en todos los autos año modelo 2011 o más recientes hasta 2031.</td></tr>
+            <tr><td class="p-3 font-bold text-[#0F2537]">Cláusula "Tal Como Está" (AS-IS)</td><td class="p-3 text-[#4B5E6F]">Bajo UCC § 2-316 deja constancia legal de que el comprador inspeccionó el vehículo y lo adquiere sin garantía mecánica posterior.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQs in Spanish -->
+  <section class="mx-auto max-w-4xl px-4 sm:px-6 py-12 space-y-3">
+    <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537] mb-2">Preguntas Frecuentes sobre el Bill of Sale</h2>
+    {faqs.map((f) => (
+      <details class="rounded-xl border border-[#E5DFD3] bg-white p-4">
+        <summary class="cursor-pointer font-bold text-sm text-[#0F2537]">{f.q}</summary>
+        <p class="mt-2 text-sm text-[#4B5E6F] leading-relaxed">{f.a}</p>
+      </details>
+    ))}
+  </section>
+</BaseLayout>

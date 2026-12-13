@@ -1,0 +1,428 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import {
+  STATE_ASSET_COMBOS,
+  ASSET_DEFINITIONS,
+  type StateAssetCombo,
+} from '../../data/stateAssetCombos';
+
+export function getStaticPaths() {
+  return STATE_ASSET_COMBOS.map((combo) => ({
+    params: { slug: combo.slug },
+    props: { combo },
+  }));
+}
+
+interface Props {
+  combo: StateAssetCombo;
+}
+
+const { combo } = Astro.props;
+const { state, asset, specifics } = combo;
+
+const siblingAssets = STATE_ASSET_COMBOS.filter(
+  (c) => c.stateCode === combo.stateCode && c.assetKey !== combo.assetKey
+);
+
+const peerStateCombos = STATE_ASSET_COMBOS.filter(
+  (c) => c.assetKey === combo.assetKey && c.stateCode !== combo.stateCode
+).slice(0, 5);
+
+const canonicalUrl = `${SITE.url}/dmv/${combo.slug}/`;
+const builderHref = `/builder/?state=${state.code}&type=${asset.builderType}`;
+const blankBuilderHref = `/builder/?state=${state.code}&type=${asset.builderType}&blank=1`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'State × Asset DMV Guides', item: `${SITE.url}/dmv/` },
+      { '@type': 'ListItem', position: 3, name: `${state.name} ${asset.titleNoun} Bill of Sale`, item: canonicalUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `${state.name} ${asset.name} Bill of Sale (2026 DMV & Closing Rules)`,
+    description: combo.seoDescription,
+    url: canonicalUrl,
+    datePublished: '2026-01-20',
+    dateModified: '2026-04-01',
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.name,
+      url: SITE.url,
+      logo: { '@type': 'ImageObject', url: `${SITE.url}/og-cover.png` },
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: combo.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={combo.seoTitle}
+  description={combo.seoDescription}
+  canonical={canonicalUrl}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <!-- Breadcrumbs -->
+    <nav aria-label="Breadcrumb" class="text-xs text-[#4B5E6F] flex flex-wrap items-center gap-1.5">
+      <a href="/" class="hover:text-[#0F2537]">Home</a>
+      <span>/</span>
+      <a href="/dmv/" class="hover:text-[#0F2537]">State × Asset Guides</a>
+      <span>/</span>
+      <a href={`/states/${state.slug}/`} class="hover:text-[#0F2537]">{state.name} ({state.code})</a>
+      <span>/</span>
+      <span class="font-semibold text-[#0F2537]">{asset.name}</span>
+    </nav>
+
+    <!-- Above-the-Fold Quick-Start Hero & Pre-Fill Launcher -->
+    <header class="rounded-2xl bg-[#0F2537] text-white p-6 sm:p-8 border-b-4 border-[#B45309] space-y-5">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="rounded-md bg-[#B45309] px-2.5 py-0.5 font-bold">{state.code} · {asset.shortName.toUpperCase()} · 2026</span>
+        <span class={`rounded-full px-2.5 py-0.5 font-bold ${state.notaryRequired || ['NC', 'PA'].includes(state.code) ? 'bg-amber-300 text-[#0F2537]' : 'bg-white/15 text-slate-200'}`}>
+          {state.notaryRequired ? 'Notary Required' : state.code === 'NC' ? 'Title Notary Required' : state.code === 'PA' ? 'Tag Agent Notary' : 'Notary Optional'}
+        </span>
+        <span class="rounded-full bg-white/10 px-2.5 py-0.5 font-semibold text-slate-200">
+          {specifics.transferWindowDays}-Day Transfer Window
+        </span>
+      </div>
+
+      <h1 class="font-serif-legal text-3xl sm:text-4xl font-bold leading-tight">
+        {state.name} {asset.name} Bill of Sale (2026 Requirements &amp; PDF)
+      </h1>
+
+      <p class="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
+        Build a typed {state.name} {asset.name.toLowerCase()} Bill of Sale PDF configured for <strong>{specifics.agency}</strong> ({specifics.officialForm}). Captures the required <strong>{asset.identifierLabel}</strong>, written check-style purchase price, As-Is liability release, and Dual-Copy Buyer + Seller sheets locally in your browser with zero $39/month subscription.
+      </p>
+
+      <!-- Quick-Start Pre-Fill Form into /builder/ -->
+      <form action="/builder/" method="get" class="rounded-xl bg-white/10 border border-white/15 p-3 grid sm:grid-cols-12 gap-2.5">
+        <input type="hidden" name="state" value={state.code} />
+        <input type="hidden" name="type" value={asset.builderType} />
+        <div class="sm:col-span-4">
+          <label for="dmv-q-id" class="block text-[10px] font-bold uppercase tracking-wider text-amber-200 mb-1">
+            {asset.identifierLabel} (Optional)
+          </label>
+          <input
+            id="dmv-q-id"
+            name="vin"
+            type="text"
+            placeholder={asset.identifierExample}
+            class="w-full rounded-lg bg-white text-[#0F2537] px-3 py-2 text-xs sm:text-sm font-mono font-semibold"
+          />
+        </div>
+        <div class="sm:col-span-4">
+          <label for="dmv-q-price" class="block text-[10px] font-bold uppercase tracking-wider text-amber-200 mb-1">
+            Agreed Sale Price ($)
+          </label>
+          <input
+            id="dmv-q-price"
+            name="price"
+            type="number"
+            min="0"
+            step="100"
+            placeholder={asset.key === 'used-car' ? '16500' : asset.key === 'boat-watercraft' ? '24500' : '3850'}
+            class="w-full rounded-lg bg-white text-[#0F2537] px-3 py-2 text-xs sm:text-sm font-semibold"
+          />
+        </div>
+        <div class="sm:col-span-4 flex items-end">
+          <button
+            type="submit"
+            class="w-full rounded-lg bg-[#B45309] hover:bg-[#D97706] px-4 py-2 text-xs sm:text-sm font-bold text-white shadow cursor-pointer"
+          >
+            Create {state.code} {asset.titleNoun} PDF →
+          </button>
+        </div>
+      </form>
+
+      <div class="flex flex-wrap items-center gap-3 text-xs">
+        <a
+          href={builderHref}
+          class="rounded-lg border border-amber-300/60 bg-amber-500/20 hover:bg-amber-500/30 px-3.5 py-2 font-bold text-amber-100 transition"
+        >
+          Open Pre-Filled {state.code} Builder →
+        </a>
+        <a
+          href={blankBuilderHref}
+          class="rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 px-3.5 py-2 font-semibold text-white transition"
+        >
+          Print Blank Pen-Fillable Form
+        </a>
+        <a
+          href={`/states/${state.slug}/`}
+          class="rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 px-3.5 py-2 font-semibold text-white transition"
+        >
+          Full {state.name} DMV Guide
+        </a>
+      </div>
+    </header>
+
+    <!-- 4 Quick-Fact Tiles -->
+    <section class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+      <div class="legal-card rounded-xl p-4">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">Administering Agency</p>
+        <p class="font-bold text-sm text-[#0F2537] mt-1">{specifics.agency}</p>
+      </div>
+      <div class="legal-card rounded-xl p-4">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">Official Reference Form</p>
+        <p class="font-bold text-sm text-[#0F2537] mt-1">{specifics.officialForm}</p>
+      </div>
+      <div class="legal-card rounded-xl p-4">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">Transfer Deadline</p>
+        <p class="font-bold text-sm text-[#0F2537] mt-1">{specifics.transferWindowDays} Days</p>
+        <p class="text-[#4B5E6F] mt-0.5">From date of private sale</p>
+      </div>
+      <div class="legal-card rounded-xl p-4">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">Primary Identifier</p>
+        <p class="font-bold text-sm text-[#0F2537] mt-1">{asset.identifierLabel}</p>
+        <p class="font-mono text-[11px] text-[#4B5E6F] mt-0.5">e.g. {asset.identifierExample}</p>
+      </div>
+    </section>
+
+    <!-- Pitfall Warning Banner -->
+    <div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 space-y-1.5">
+      <p class="text-xs font-bold uppercase tracking-wider text-amber-900">
+        Critical {state.name} {asset.titleNoun} Closing Warning (2026)
+      </p>
+      <p class="text-sm text-amber-950 leading-relaxed">{specifics.pitfallWarning}</p>
+    </div>
+
+    <!-- Structured 2026 Compliance Table -->
+    <section class="rounded-2xl border border-[#E5DFD3] bg-white p-5 sm:p-6 space-y-4">
+      <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">
+        2026 {state.name} {asset.name} Transfer &amp; Titling Requirements Table
+      </h2>
+      <div class="overflow-x-auto rounded-xl border border-[#E5DFD3]">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead class="bg-[#0F2537] text-white">
+            <tr>
+              <th class="p-3 font-semibold w-1/3">Statutory Rule</th>
+              <th class="p-3 font-semibold">{state.name} {asset.titleNoun} Standard (2026)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E5DFD3] bg-white">
+            <tr>
+              <td class="p-3 font-semibold text-[#0F2537]">Agency &amp; Office</td>
+              <td class="p-3 text-[#334155]">{specifics.agency}</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-[#0F2537]">Required Forms</td>
+              <td class="p-3 font-mono text-xs sm:text-sm text-[#0F2537]">{specifics.officialForm}</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-[#0F2537]">Titling &amp; Weight / Length Threshold</td>
+              <td class="p-3 text-[#334155]">{specifics.titleThreshold}</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-[#0F2537]">Identifier Specification</td>
+              <td class="p-3 text-[#334155]">{asset.identifierFormat}</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-[#0F2537]">Notarization Requirement</td>
+              <td class="p-3 text-[#334155]">{specifics.notaryDetail}</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-[#0F2537]">Tax &amp; Fee Structure</td>
+              <td class="p-3 text-[#334155]">{specifics.taxStructure}</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-[#0F2537]">Transfer Window &amp; Plates / Tags</td>
+              <td class="p-3 text-[#334155]"><strong>{specifics.transferWindowDays} days</strong>. {specifics.tagAndTransportRule}</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-[#0F2537]">Inspection, Emissions &amp; Equipment</td>
+              <td class="p-3 text-[#334155]">{specifics.inspectionOrSmogRule}</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-[#0F2537]">Odometer / Hours Disclosure</td>
+              <td class="p-3 text-[#334155]">{asset.odometerPolicy}</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-[#0F2537]">Lien &amp; Ownership Verification</td>
+              <td class="p-3 text-[#334155]">{specifics.lienAndVerificationNote}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Mandatory Clauses & Closing Rules -->
+    <section class="grid md:grid-cols-2 gap-5">
+      <div class="legal-card rounded-xl p-5 space-y-3">
+        <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">
+          Required Fields on a {state.name} {asset.titleNoun} Bill of Sale
+        </h2>
+        <p class="text-sm text-[#4B5E6F] leading-relaxed">
+          To prevent counter rejections at {specifics.agency} and protect both buyer and seller in a private-party {state.name} closing, include every statutory element below before signing:
+        </p>
+        <ul class="list-disc pl-5 text-xs sm:text-sm text-[#334155] space-y-1.5 leading-relaxed">
+          {asset.mandatoryClauses.map((clause) => (
+            <li>{clause}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="legal-card rounded-xl p-5 space-y-3">
+        <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">
+          {state.name} Closing-Day Checklist ({asset.shortName})
+        </h2>
+        <ul class="list-disc pl-5 text-xs sm:text-sm text-[#334155] space-y-2 leading-relaxed">
+          {combo.checklist.map((step) => (
+            <li>{step}</li>
+          ))}
+        </ul>
+        <p class="text-xs text-[#4B5E6F] pt-1">
+          Verify state portal updates directly at{' '}
+          <a href={state.dmvOfficialUrl} target="_blank" rel="noopener noreferrer" class="font-bold text-[#B45309] underline">
+            {state.dmvAgency} ↗
+          </a>{' '}
+          or compare all 50 states in our{' '}
+          <a href="/2026-state-bill-of-sale-notary-index/" class="font-bold text-[#0F2537] underline">
+            2026 50-State Notary &amp; DMV Index
+          </a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Copyable As-Is & Release of Liability Clause Box -->
+    <section class="rounded-2xl border border-[#E5DFD3] bg-white p-5 sm:p-6 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-[#B45309]">Copyable Closing Clause</p>
+          <h2 class="font-serif-legal text-xl font-bold text-[#0F2537]">
+            {state.name} {asset.titleNoun} "As-Is" &amp; Release of Liability Wording
+          </h2>
+        </div>
+        <button
+          id="btn-copy-clause"
+          type="button"
+          class="rounded-lg bg-[#0F2537] hover:bg-[#193A56] px-3.5 py-2 text-xs font-bold text-white cursor-pointer"
+        >
+          Copy Clause Text
+        </button>
+      </div>
+      <pre id="as-is-clause-box" class="rounded-xl border border-[#D6CFC2] bg-[#FAF8F4] p-4 text-xs text-[#0F2537] whitespace-pre-wrap leading-relaxed font-mono">{combo.asIsClause}</pre>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4B5E6F]">
+        <span>
+          Want this clause automatically embedded inside a clean 300-DPI Dual-Copy PDF?{' '}
+          <a href={builderHref} class="font-bold text-[#B45309] underline">Generate {state.code} {asset.titleNoun} PDF →</a>
+        </span>
+        <div class="flex flex-wrap gap-3">
+          {asset.key !== 'boat-watercraft' && (
+            <a href="/calculators/vin-check-digit-decoder/" class="font-semibold text-[#0F2537] hover:underline">
+              Verify 17-Digit VIN →
+            </a>
+          )}
+          <a href={`/calculators/vehicle-sales-tax-calculator/?state=${state.code}`} class="font-semibold text-[#0F2537] hover:underline">
+            {state.code} Tax Calculator →
+          </a>
+          <a href="/checklist/" class="font-semibold text-[#0F2537] hover:underline">
+            Printable Bank Checklist →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Unique State + Asset FAQs -->
+    <section class="space-y-3">
+      <h2 class="font-serif-legal text-2xl font-bold text-[#0F2537]">
+        {state.name} {asset.name} Bill of Sale FAQs
+      </h2>
+      {combo.faqs.map((f) => (
+        <details class="rounded-xl border border-[#E5DFD3] bg-white p-4">
+          <summary class="cursor-pointer font-bold text-sm text-[#0F2537]">{f.q}</summary>
+          <p class="mt-2 text-sm text-[#4B5E6F] leading-relaxed">{f.a}</p>
+        </details>
+      ))}
+    </section>
+
+    <!-- Internal Link Mesh: Sibling Assets in Same State + Same Asset in Peer States -->
+    <section class="pt-4 border-t border-[#E5DFD3] space-y-4">
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#4B5E6F]">
+          More {state.name} ({state.code}) Bill of Sale Guides
+        </p>
+        <div class="flex flex-wrap gap-2">
+          {siblingAssets.map((sib) => (
+            <a
+              href={`/dmv/${sib.slug}/`}
+              class="rounded-lg border border-[#D6CFC2] bg-white hover:border-[#B45309] px-3 py-1.5 text-xs font-semibold text-[#0F2537]"
+            >
+              {state.name} {sib.asset.name} →
+            </a>
+          ))}
+          <a
+            href={`/states/${state.slug}/`}
+            class="rounded-lg border border-[#D6CFC2] bg-[#FAF8F4] hover:border-[#B45309] px-3 py-1.5 text-xs font-semibold text-[#0F2537]"
+          >
+            {state.name} General DMV Overview →
+          </a>
+          <a
+            href={asset.typePageHref}
+            class="rounded-lg border border-[#D6CFC2] bg-[#FAF8F4] hover:border-[#B45309] px-3 py-1.5 text-xs font-semibold text-[#0F2537]"
+          >
+            National {asset.titleNoun} Template →
+          </a>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#4B5E6F]">
+          Compare {asset.name} Rules in Other Top States
+        </p>
+        <div class="flex flex-wrap gap-2">
+          {peerStateCombos.map((peer) => (
+            <a
+              href={`/dmv/${peer.slug}/`}
+              class="rounded-lg border border-[#E5DFD3] bg-white hover:border-[#B45309] px-3 py-1.5 text-xs font-semibold text-[#0F2537]"
+            >
+              {peer.state.name} {asset.titleNoun} ({peer.stateCode}) →
+            </a>
+          ))}
+          <a
+            href="/2026-state-bill-of-sale-notary-index/"
+            class="rounded-lg bg-[#0F2537] px-3 py-1.5 text-xs font-semibold text-white"
+          >
+            2026 50-State Notary Index →
+          </a>
+          <a
+            href="/dmv/"
+            class="rounded-lg border border-[#0F2537] px-3 py-1.5 text-xs font-semibold text-[#0F2537]"
+          >
+            All 30 State × Asset Guides →
+          </a>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <script>
+    const btn = document.getElementById('btn-copy-clause');
+    const box = document.getElementById('as-is-clause-box');
+    btn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(box?.textContent || '');
+        if (btn) {
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => {
+            btn.textContent = 'Copy Clause Text';
+          }, 1800);
+        }
+      } catch {}
+    });
+  </script>
+</BaseLayout>
